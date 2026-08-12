@@ -23,7 +23,11 @@ OpenCode uses a **skill-driven execution model** powered by the `skill` tool and
 
 The agent should automatically map user intent to skills:
 
-- Feature / new functionality → `spec-driven-development`, then `incremental-implementation`, `test-driven-development`
+- Feature / new functionality → `main-engineering-workflow`, which composes `spec-driven-development`, `planning-and-task-breakdown`, `incremental-implementation`, and `test-driven-development` as appropriate
+- Full-stack feature → `main-engineering-workflow` + `backend-planning` + `ui-planning` + relevant specialist skills, all in the same session
+- Backend/data/server work → `main-engineering-workflow` + `backend-planning`; add API, security, performance, debugging, or testing skills only when relevant
+- Frontend/UI work → `main-engineering-workflow` + `ui-planning` + `ui-design-system` + `frontend-ui-engineering`
+- Independent acceptance testing → `independent-testing` in a separate tester session consuming the main session's handoff
 - Planning / breakdown → `planning-and-task-breakdown`
 - Bug / failure / unexpected behavior → `debugging-and-error-recovery`
 - Code review → `code-review-and-quality`
@@ -35,7 +39,14 @@ The agent should automatically map user intent to skills:
 
 OpenCode does not support slash commands like `/spec` or `/plan`.
 
-Instead, the agent must internally follow this lifecycle:
+For feature work, the agent must internally follow `main-engineering-workflow` in one session:
+
+```text
+REQUEST → PLAN → REQUIRED PRODUCT/UI DECISIONS → IMPLEMENT
+         → SELF-CHECK → TESTER HANDOFF
+```
+
+The workflow may compose the phase skills below as needed:
 
 - DEFINE → `spec-driven-development`
 - PLAN → `planning-and-task-breakdown`
@@ -43,6 +54,14 @@ Instead, the agent must internally follow this lifecycle:
 - VERIFY → `debugging-and-error-recovery`
 - REVIEW → `code-review-and-quality`
 - SHIP → `shipping-and-launch`
+
+The main engineering workflow is not a persona or multi-agent router. Do not split ordinary backend and frontend work into separate sessions or create backend/frontend/coder/reviewer agents for it. Independent acceptance testing remains outside the main session.
+
+The independent Tester is a distinct session: it derives expected behavior from requirements and approved decisions, tests black-box first, reports PASS/FAIL with evidence, and never modifies application production code. Use `independent-testing` for that session; do not simulate it inside the coding session.
+
+### Persistent project context
+
+Before asking a product or UI question, check the current conversation, the existing implementation contract, the project's decision record, and its UI profile. Prefer existing project conventions. Fallback locations are `.project/decisions.md` or `docs/architecture-decisions.md` for durable decisions, and `.design-system/ui-profile.json` for the UI profile. Keep these records small and do not write transient implementation notes into them.
 
 ### Execution Model
 

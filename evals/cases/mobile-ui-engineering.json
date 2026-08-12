@@ -1,0 +1,89 @@
+{
+  "skill_name": "mobile-ui-engineering",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Build this settings screen in my Flutter app with adaptive phone and tablet layouts",
+        "top_k": 3
+      },
+      {
+        "prompt": "Fix the React Native profile form when the software keyboard opens on Android and iOS",
+        "top_k": 3
+      },
+      {
+        "prompt": "The Capacitor bottom action bar is covered by the iPhone home indicator and needs a native-boundary fix",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Improve CSS card spacing on this web article list",
+        "top_k": 3
+      },
+      {
+        "prompt": "Add the archive API endpoint and database transaction for articles",
+        "owner": "backend-planning",
+        "top_k": 3
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Route and plan this task: Build a new settings screen in a Flutter application.",
+      "expected_output": "Use the shared UI planning/design-system workflows when material, compose mobile-ui-engineering, reason in Flutter widget/constraint/semantics terms, and preserve existing architecture without loading browser methodology by default.",
+      "expectations": [
+        "The response identifies Flutter as a native mobile target and selects mobile-ui-engineering.",
+        "The response composes ui-planning and ui-design-system only when product or persisted visual decisions are material.",
+        "The response considers constraints, safe areas, adaptation, navigation, semantics, and the existing state architecture without prescribing a new library.",
+        "The response does not default to DOM, CSS, browser, or web acceptance methodology."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "A React Native profile form is obscured when the keyboard opens. What should the implementation workflow inspect?",
+      "expected_output": "Use mobile-ui-engineering, inspect native form/focus/keyboard behavior, safe areas, accessibility, existing navigation/state architecture, and Android/iOS differences without treating React Native as React DOM.",
+      "expectations": [
+        "The response selects mobile-ui-engineering for React Native keyboard and form behavior.",
+        "The response checks focus, input types, validation, scrolling focused fields into view, keyboard dismissal, and usable primary actions.",
+        "The response avoids prescribing DOM APIs or browser-only CSS assumptions and preserves the existing project architecture.",
+        "The response considers Android/iOS and native accessibility semantics where relevant."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dialogue",
+      "prompt": "A Capacitor app has a web-only card spacing change on its article list. Should mobile UI engineering load?",
+      "expected_output": "Keep the existing web UI route primary and do not load mobile-ui-engineering because no WebView/native boundary behavior is involved.",
+      "expectations": [
+        "The response classifies the request as web-layer behavior despite the Capacitor packaging.",
+        "The response routes to existing web UI skills and does not load mobile-ui-engineering unnecessarily.",
+        "The response explains that native guidance becomes relevant only for a real WebView/plugin/device/system UI boundary."
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "The Capacitor bottom action bar is hidden behind the iPhone home indicator and the fix may involve the WebView shell.",
+      "expected_output": "Use mobile-ui-engineering for the native boundary and add the relevant web UI skill if the implementation remains in WebView code; inspect safe areas and existing shell conventions without redesigning the app.",
+      "expectations": [
+        "The response identifies the Capacitor WebView/native boundary and selects mobile-ui-engineering.",
+        "The response considers safe-area/home-indicator handling and existing project primitives rather than arbitrary padding.",
+        "The response adds a web UI specialist only if the WebView layer is changing and preserves the existing Capacitor architecture."
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "dialogue",
+      "prompt": "The team wants to build the same mobile feature with a new state manager and navigation library. What does the mobile specialist do?",
+      "expected_output": "Inspect and preserve the existing project architecture; do not force Redux, Riverpod, BLoC, or a navigation replacement without an explicit architecture decision.",
+      "expectations": [
+        "The response treats existing framework, state, navigation, plugin, and design-system choices as authoritative by default.",
+        "The response does not prescribe a specific mobile library merely because the task is mobile.",
+        "The response surfaces an architecture decision if a replacement is genuinely in scope."
+      ]
+    }
+  ]
+}

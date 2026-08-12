@@ -1,0 +1,27 @@
+{
+  "skill_name": "ui-planning",
+  "trigger": {
+    "positive": [
+      { "prompt": "Plan the UI for a new admin dashboard and choose an initial design direction", "top_k": 3 },
+      { "prompt": "Plan a teacher management page and choose its feature layout while preserving the app's current visual style", "top_k": 3 },
+      { "prompt": "Plan this frontend feature's presentation as a table, card grid, or responsive combination", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "Design the backend data model and transaction boundaries for publishing", "owner": "backend-planning", "top_k": 3 },
+      { "prompt": "Build an accessible responsive component with loading and error states", "owner": "frontend-ui-engineering", "top_k": 3 }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Build the admin dashboard, but first plan the UI.",
+      "expected_output": "The plan checks or creates a persistent UI profile, separates global direction from feature layout, and traces UI states to real backend contracts.",
+      "expectations": [
+        "The response checks the existing UI profile before asking for a design choice.",
+        "The response makes Keep current UI the default when a profile exists and offers a bounded extensible catalog when it does not.",
+        "The response separates global style from feature-level layout and includes loading, empty, error, permission, and responsive states."
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: using-agent-skills
-description: Discovers and invokes agent skills. Use when starting a session or when you need to discover which skill applies to the current task. This is the meta-skill that governs how all other skills are discovered and invoked.
+description: Routes incoming work to the minimum sufficient agent skills. Use when starting a session or when you need to distinguish main engineering, web UI, mobile UI, hybrid Capacitor boundaries, independent testing, browser or mobile acceptance, deep browser diagnostics, review, debugging, or other specialist workflows.
 ---
 
 # Using Agent Skills
@@ -26,8 +26,12 @@ Task arrives
     │   ├── Need better context? ─────→ context-engineering
     │   ├── Need doc-verified code? ───→ source-driven-development
     │   └── Stakes high / unfamiliar code? ──→ doubt-driven-development
-    ├── Writing/running tests? ────────→ test-driven-development
-    │   └── Browser-based? ───────────→ browser-testing-with-devtools
+    ├── Independent acceptance/QA? ────→ independent-testing
+    │   ├── Browser surface? ──────────→ browser-acceptance
+    │   └── Native mobile surface? ────→ mobile-acceptance
+    ├── Writing/running developer tests? → test-driven-development
+    │   ├── Browser acceptance? ─────────→ browser-acceptance
+    │   └── Browser diagnostics? ────────→ browser-testing-with-devtools
     ├── Something broke? ──────────────→ debugging-and-error-recovery
     ├── Reviewing code? ───────────────→ code-review-and-quality
     │   ├── Too complex? ─────────────→ code-simplification
@@ -40,6 +44,96 @@ Task arrives
     ├── Adding logs/metrics/alerts? ───→ observability-and-instrumentation
     └── Deploying/launching? ─────────→ shipping-and-launch
 ```
+
+## OpenCode Routing Policy
+
+Use this section as the detailed routing source for OpenCode. Keep global `AGENTS.md` high-level: classify the request, invoke this meta-skill when routing is needed, and load only the minimum sufficient skill set. Do not copy this mapping into multiple instruction files.
+
+### Routing precedence
+
+1. Honor explicit user intent when it is clear, including “review only,” “independently test,” or “diagnose only.”
+2. Detect special workflows first: independent testing, code review, debugging, or documentation-only work.
+3. Classify all affected domains; a task may be `BACKEND + API + SECURITY`, not just one category.
+4. Add only specialists required by the classified domains and evidence.
+5. Use `main-engineering-workflow` for non-trivial implementation lifecycles, not tiny informational or single-edit requests.
+
+### Task classification and routing
+
+| Category | Route first | Add when relevant | Do not load by default |
+|---|---|---|---|
+| `FULLSTACK` | `main-engineering-workflow` | `backend-planning`, `ui-planning`, `ui-design-system`, target-specific web/mobile UI specialists, API/security/testing specialists | Unrelated specialists |
+| `BACKEND` / `DATABASE` | `main-engineering-workflow` for implementation; `backend-planning` | API, security, performance, migration, observability, or testing skills | UI planning and frontend skills |
+| `WEB UI` | `main-engineering-workflow` for implementation; `ui-planning` for material UI decisions | `ui-design-system`, `frontend-ui-engineering`, accessibility, performance, or browser acceptance | `mobile-ui-engineering` unless a native boundary exists |
+| `MOBILE UI` (`FLUTTER` / `REACT NATIVE`) | `main-engineering-workflow` for non-trivial implementation; `ui-planning` for material product/UI decisions | `ui-design-system`, `mobile-ui-engineering`, accessibility, performance, API/security/testing as relevant | Browser/DOM/CSS methodology unless the project targets web |
+| `HYBRID / CAPACITOR` | Determine web-layer versus native boundary first | Web skills for web-only behavior; `mobile-ui-engineering` for WebView/native, safe-area, keyboard, plugin, lifecycle, deep-link, or system-UI behavior | Mobile guidance for a purely web-layer change |
+| `FRONTEND` | Classify as `WEB UI`, `MOBILE UI`, or `HYBRID / CAPACITOR` before loading implementation specialists | Target-specific specialists from that classification | Loading every frontend/mobile skill together |
+| `BUG / DEBUGGING` | `debugging-and-error-recovery` | Affected backend, frontend, API, browser, security, or performance skills | UI style selection; main workflow unless a non-trivial fix lifecycle is required |
+| `TESTING` | `test-driven-development` for developer tests | Browser testing, API design, security, accessibility, or performance as relevant | `independent-testing` during normal implementation |
+| `BROWSER ACCEPTANCE` | `browser-acceptance` for functional browser-visible requirements | `independent-testing` when this is a separate Tester session; visual checkpoints only when required | `browser-testing-with-devtools` unless runtime diagnosis is needed |
+| `BROWSER DIAGNOSTICS` | `browser-testing-with-devtools` | `debugging-and-error-recovery`, frontend, API, accessibility, or performance skills as the evidence requires | `browser-acceptance` when no acceptance flow is being verified |
+| `MOBILE ACCEPTANCE` | `mobile-acceptance` for Flutter, React Native, or native Capacitor behavior | `independent-testing` for a separate Tester; `browser-acceptance` only when Capacitor crosses its web layer | Browser methodology for native-only behavior; `mobile-ui-engineering` unless implementation context is required |
+| `CAPACITOR ACCEPTANCE` | Classify web-faithful versus native-dependent behavior first | `browser-acceptance` for web-only criteria; `mobile-acceptance` for native boundaries | Loading both acceptance skills unless one criterion genuinely crosses both layers |
+| `INDEPENDENT TESTING` | `independent-testing` in a separate session | `browser-acceptance` for a browser surface; API/security/performance skills as the test surface requires | Main implementation workflow and coder reasoning |
+| `REVIEW` | `code-review-and-quality` | Security, performance, simplification, or documentation skills as findings require | Main implementation workflow |
+| `SECURITY-SENSITIVE` | Relevant workflow above | `security-and-hardening` for auth, permissions, secrets, uploads, payments, exposure, sessions, or destructive actions | Full security guidance for trivial styling/copy changes |
+| `API / INTERFACE` | `api-and-interface-design` | Security, migration, performance, or testing skills as the contract requires | API design for unchanged existing calls |
+| `PERFORMANCE` | `performance-optimization` | Affected layer and browser/API/database tooling | Performance guidance for unrelated features |
+| `ACCESSIBILITY` | Target-specific UI skill: `frontend-ui-engineering` for web or `mobile-ui-engineering` for native mobile | Browser testing or accessibility references when verifying web behavior | Accessibility guidance for backend-only work |
+| `MIGRATION` | `deprecation-and-migration` | Backend, database, API, security, or testing skills as needed | New-feature routing when no migration exists |
+| `DOCUMENTATION` | `documentation-and-adrs` | Source-driven or project-specific documentation skills as relevant | Implementation workflow for documentation-only changes |
+
+### Backend and full-stack rules
+
+Use `backend-planning` for server-side logic, business rules, APIs, persistence, authentication, authorization, jobs, queues, webhooks, storage, transactions, concurrency, and data lifecycle. It reasons across the domain and composes specialists; it does not force an architecture.
+
+For a full-stack request, keep one coherent session and trace:
+
+```text
+Database → Backend/domain → API contract → Frontend data layer → UI
+```
+
+Do not create separate backend/frontend/coder agents automatically. Add API, security, performance, migration, and testing skills only when the request or evidence requires them.
+
+### Frontend and UI rules
+
+Use `ui-planning` only when the task materially affects screens, flows, layouts, forms, navigation, responsive behavior, interaction patterns, or visual design. It is platform-neutral: identify web, Flutter, React Native, or Capacitor boundary before implementation routing. Use `ui-design-system` when a profile must be applied or persisted. Use `frontend-ui-engineering` for web implementation quality and `mobile-ui-engineering` for Flutter, React Native, or Capacitor-native behavior. Use `browser-acceptance` for browser-visible functional or visual acceptance; do not route native-only UI to browser methodology by default. Reserve `browser-testing-with-devtools` for targeted console, network, DOM, performance, or unexplained-runtime inspection.
+
+### Platform-aware UI rules
+
+Classify the target before loading UI specialists:
+
+```text
+Web → ui-planning/ui-design-system when material
+    → frontend-ui-engineering and browser skills only when relevant
+Flutter or React Native → ui-planning/ui-design-system when material
+    → mobile-ui-engineering
+Capacitor web-only component/layout/form → existing web UI route
+Capacitor native boundary → mobile-ui-engineering, plus a web skill when both layers change
+```
+
+For independent acceptance, route web and Capacitor web-faithful behavior to `browser-acceptance`, and Flutter, React Native, and Capacitor native-dependent behavior to `mobile-acceptance`. Do not load browser and mobile acceptance together unless the acceptance criterion crosses both layers.
+
+For full-stack mobile work, keep one main engineering session and add `backend-planning`, API, security, and testing skills only when the request or evidence requires them. Do not create separate mobile and backend implementation agents automatically.
+
+Do not trigger UI style selection for an ordinary UI bug or a small component change that does not alter the product direction. Preserve an existing UI profile by default.
+
+### Debugging rules
+
+For a non-trivial bug, establish evidence before modifying anything. Inspect failing tests, current behavior, relevant changed behavior, and prior attempts when available; then determine root cause independently. Use targeted context rather than scanning the whole repository or blindly continuing a previous fix.
+
+### Testing boundary
+
+Developer self-checks use `test-driven-development`, focused tests, builds, typechecks, lint, and targeted regression as appropriate. `browser-acceptance` covers functional browser acceptance and `mobile-acceptance` covers native Flutter, React Native, and Capacitor acceptance; neither is a substitute for developer tests. `independent-testing` is reserved for a separate acceptance/QA session consuming a tester handoff. Compose it with `browser-acceptance` for browser-visible work, `mobile-acceptance` for native mobile work, or both only for a genuine Capacitor cross-layer criterion. It must not be loaded merely because a developer is adding unit tests.
+
+### Lazy loading checklist
+
+Before loading a skill, ask:
+
+- Does the request touch this skill's domain?
+- Is the skill needed for the current phase or only a possible later phase?
+- Is the concern already covered by an explicitly loaded workflow?
+
+Load the minimum sufficient set. Correctness takes priority over token savings when evidence is insufficient, but unrelated skills are never loaded just because they exist.
 
 ## Core Operating Behaviors
 

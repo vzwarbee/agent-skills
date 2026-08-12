@@ -1,0 +1,27 @@
+{
+  "skill_name": "agents-init",
+  "trigger": {
+    "positive": [
+      { "prompt": "Initialize this new coding-agent session and load the right Agent Skills context", "top_k": 3 },
+      { "prompt": "Refresh context from this handoff before continuing the task", "top_k": 3 },
+      { "prompt": "Run agents-init and inspect the repository instructions before we work", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "Write a failing test before fixing this bug", "owner": "test-driven-development", "top_k": 3 },
+      { "prompt": "Review this implementation for security and performance risks", "owner": "code-review-and-quality", "top_k": 3 }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Start a fresh coding-agent session from this handoff. What should agents-init do before implementation?",
+      "expected_output": "Read scoped instructions and task context, route through using-agent-skills, load only relevant skills, surface assumptions and prerequisites, and establish verification before implementation.",
+      "expectations": [
+        "The response reads project instructions and handoff context before choosing skills.",
+        "The response routes through using-agent-skills and avoids loading the entire catalog.",
+        "The response surfaces assumptions, conflicts, safety boundaries, and verification prerequisites."
+      ]
+    }
+  ]
+}

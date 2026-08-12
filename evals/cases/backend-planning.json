@@ -1,0 +1,27 @@
+{
+  "skill_name": "backend-planning",
+  "trigger": {
+    "positive": [
+      { "prompt": "Plan the backend for article publishing, including data rules and authorization", "top_k": 3 },
+      { "prompt": "Reason through a server feature with transactions, concurrency, migrations, and API behavior", "top_k": 3 },
+      { "prompt": "Design the persistence and failure handling for role permissions without prescribing a new framework", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "Choose a visual direction and persist the UI profile for a dashboard", "owner": "ui-planning", "top_k": 3 },
+      { "prompt": "Implement an accessible responsive React component", "owner": "frontend-ui-engineering", "top_k": 3 }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Plan the backend for article publishing.",
+      "expected_output": "A framework-neutral backend plan that asks only meaningful publishing rules and covers domain, data, authorization, failures, consistency, security, performance, and tests.",
+      "expectations": [
+        "The response inspects existing architecture before proposing modules, schema, or service patterns.",
+        "The response covers business rules, entities, ownership, invariants, authorization, validation, errors, transactions, concurrency, idempotency where relevant, integrity, migrations, audit, security, performance, and tests.",
+        "The response does not prescribe one backend architecture without project evidence."
+      ]
+    }
+  ]
+}

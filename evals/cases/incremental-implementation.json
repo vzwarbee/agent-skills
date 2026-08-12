@@ -11,7 +11,7 @@
         "top_k": 3
       },
       {
-        "prompt": "Ship this change behind a feature flag in thin slices",
+        "prompt": "Implement and ship this change behind a feature flag in thin vertical slices, testing each slice",
         "top_k": 3
       }
     ],

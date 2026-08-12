@@ -7,7 +7,7 @@
         "top_k": 3
       },
       {
-        "prompt": "Implement the streak calculator using red-green-refactor",
+        "prompt": "Write a failing test first, then implement the streak calculator using red-green-refactor",
         "top_k": 3
       },
       {

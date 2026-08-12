@@ -36,7 +36,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 
 Want fewer manual steps once the spec exists? **`/build auto`** generates the plan and implements every task in a single approved pass — you approve the plan once, then it runs autonomously. It removes the human stepping *between* tasks, not the verification: every task is still test-driven and committed individually, and it pauses on failures or risky steps.
 
-Skills also activate automatically based on what you're doing — designing an API triggers `api-and-interface-design`, building UI triggers `frontend-ui-engineering`, and so on.
+Skills also activate automatically based on what you're doing — designing an API triggers `api-and-interface-design`, building web UI triggers `frontend-ui-engineering`, and building Flutter/React Native or Capacitor-native UI triggers `mobile-ui-engineering`.
 
 ---
 
@@ -45,7 +45,7 @@ Skills also activate automatically based on what you're doing — designing an A
 **Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
 
 ```bash
-npx skills add addyosmani/agent-skills            # install all 24 skills
+npx skills add addyosmani/agent-skills            # install all 33 skills
 npx skills add addyosmani/agent-skills --list     # browse before installing
 ```
 
@@ -214,11 +214,52 @@ Skills are plain Markdown - they work with any agent that accepts system prompts
 
 Already installed? How you roll the pack out depends on your codebase. The **[Adoption Guide](docs/adoption-guide.md)** covers two paths: the full lifecycle from day one for a greenfield project, or an incremental, verification-first rollout for an established codebase.
 
+## Public distribution CLI
+
+The maintained npm distribution lets users install and update the skills without cloning this repository:
+
+```bash
+npx @lecuong/agent-skills@latest install
+npx @lecuong/agent-skills@latest update
+npx @lecuong/agent-skills@latest doctor
+npx @lecuong/agent-skills@latest uninstall
+```
+
+Use `--agent opencode,codex` for explicit selection. Updates touch only agents previously managed by this package, and global instruction files are changed only inside package-owned managed blocks. See [docs/distribution-cli.md](docs/distribution-cli.md) for supported adapters and safety details. Upstream synchronization and npm releases are maintainer-side; users do not need Git.
+
 ---
 
-## All 24 Skills
+## All 33 Skills
 
-The commands above are entry points. The pack includes 24 skills total — 23 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The commands above are entry points. The pack includes 33 skills total — 32 lifecycle skills plus the `using-agent-skills` meta-skill. The OpenCode-focused skills keep full-stack product work coherent, provide token-efficient browser and mobile acceptance, and provide a separate independent acceptance-testing session while reusing existing specialist skills. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+
+### OpenCode - Main engineering session
+
+| Skill | What It Does | Use When |
+|-------|-------------|----------|
+| [main-engineering-workflow](skills/main-engineering-workflow/SKILL.md) | Single-session request → plan → product/UI decisions → backend/frontend/integration → self-check → tester handoff workflow | Building or changing a product feature in OpenCode |
+| [backend-planning](skills/backend-planning/SKILL.md) | Framework-neutral backend reasoning across domain rules, data integrity, authorization, failure, consistency, migrations, security, performance, and tests | A feature affects server behavior, data, persistence, or APIs |
+| [ui-planning](skills/ui-planning/SKILL.md) | UI profile selection, feature-level layout decisions, and end-to-end UI planning without component implementation | Planning a frontend screen, flow, layout, or UI behavior |
+| [ui-design-system](skills/ui-design-system/SKILL.md) | Applies a persisted UI profile through existing tokens and components without silent global redesign | Implementing UI after a profile exists or is selected |
+| [agents-init](skills/agents-init/SKILL.md) | Initializes scoped instructions, task context, routing, assumptions, and verification for a coding-agent session | Starting or refreshing an agent session |
+
+### OpenCode - Independent tester session
+
+| Skill | What It Does | Use When |
+|-------|-------------|----------|
+| [independent-testing](skills/independent-testing/SKILL.md) | Requirement-first, black-box acceptance testing with risk-based regression, evidence reports, retesting, and optional white-box review | Starting a separate tester session from a completed feature handoff |
+
+### OpenCode - Browser acceptance
+
+| Skill | What It Does | Use When |
+|-------|-------------|----------|
+| [browser-acceptance](skills/browser-acceptance/SKILL.md) | Token-efficient black-box browser acceptance with functional defaults, limited visual checkpoints, and explicit project E2E → Playwright CLI → DevTools → BLOCKED fallback | Verifying browser-visible requirements or composing with `independent-testing` for a browser surface |
+
+### OpenCode - Mobile acceptance
+
+| Skill | What It Does | Use When |
+|-------|-------------|----------|
+| [mobile-acceptance](skills/mobile-acceptance/SKILL.md) | Token-efficient black-box acceptance for Flutter, React Native, and Capacitor native boundaries, preferring project E2E and using an available Maestro CLI only as a suitable fallback | Verifying native mobile behavior or composing with `independent-testing` for a Flutter, React Native, or native Capacitor surface |
 
 ### Meta - Discover which skill applies
 
@@ -250,13 +291,15 @@ The commands above are entry points. The pack includes 24 skills total — 23 li
 | [source-driven-development](skills/source-driven-development/SKILL.md) | Ground every framework decision in official documentation - verify, cite sources, flag what's unverified | You want authoritative, source-cited code for any framework or library |
 | [doubt-driven-development](skills/doubt-driven-development/SKILL.md) | Adversarial fresh-context review of every non-trivial decision in-flight - CLAIM → EXTRACT → DOUBT → RECONCILE → STOP, with optional user-authorized cross-model escalation | Stakes are high (production, security, irreversible), working in unfamiliar code, or a confident output is cheaper to verify now than to debug later |
 | [frontend-ui-engineering](skills/frontend-ui-engineering/SKILL.md) | Component architecture, design systems, state management, responsive design, WCAG 2.1 AA accessibility | Building or modifying user-facing interfaces |
+| [mobile-ui-engineering](skills/mobile-ui-engineering/SKILL.md) | Flutter, React Native, and Capacitor-native UI engineering: adaptive layouts, touch, safe areas, keyboards, navigation, accessibility, and native boundaries | Building or debugging native mobile UI or Capacitor behavior that crosses the WebView/native boundary |
 | [api-and-interface-design](skills/api-and-interface-design/SKILL.md) | Contract-first design, Hyrum's Law, One-Version Rule, error semantics, boundary validation | Designing APIs, module boundaries, or public interfaces |
 
 ### Verify - Prove it works
 
 | Skill | What It Does | Use When |
 |-------|-------------|----------|
-| [browser-testing-with-devtools](skills/browser-testing-with-devtools/SKILL.md) | Chrome DevTools MCP for live runtime data - DOM inspection, console logs, network traces, performance profiling | Building or debugging anything that runs in a browser |
+| [browser-acceptance](skills/browser-acceptance/SKILL.md) | Functional browser acceptance by default, with limited visual checkpoints and explicit execution fallbacks | Verifying browser-visible requirements |
+| [browser-testing-with-devtools](skills/browser-testing-with-devtools/SKILL.md) | Chrome DevTools MCP for live runtime data - DOM inspection, console logs, network traces, performance profiling | Deep browser runtime diagnosis or requested console/network/performance evidence |
 | [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | Five-step triage: reproduce, localize, reduce, fix, guard. Stop-the-line rule, safe fallbacks | Tests fail, builds break, or behavior is unexpected |
 
 ### Review - Quality gates before merge
@@ -347,7 +390,16 @@ Every skill follows a consistent anatomy:
 
 ```
 agent-skills/
-├── skills/                            # 24 skills (23 lifecycle + 1 meta)
+├── skills/                            # 33 skills (32 lifecycle + 1 meta)
+│   ├── main-engineering-workflow/     #   OpenCode main session
+│   ├── backend-planning/              #   OpenCode backend reasoning
+│   ├── ui-planning/                   #   OpenCode UI planning
+│   ├── ui-design-system/              #   OpenCode UI profile application
+│   ├── independent-testing/            #   OpenCode independent tester session
+│   ├── browser-acceptance/             #   OpenCode browser acceptance
+│   ├── mobile-acceptance/              #   OpenCode mobile acceptance
+│   ├── agents-init/                    #   Shared session initializer
+│   ├── mobile-ui-engineering/          #   Flutter/React Native/Capacitor UI
 │   ├── interview-me/                  #   Define
 │   ├── idea-refine/                   #   Define
 │   ├── spec-driven-development/       #   Define
@@ -372,6 +424,8 @@ agent-skills/
 │   ├── observability-and-instrumentation/ # Ship
 │   ├── shipping-and-launch/           #   Ship
 │   └── using-agent-skills/            #   Meta: how to use this pack
+├── templates/                         # Reusable global agent instruction templates
+│   └── opencode-global-AGENTS.md       # High-level global OpenCode policy
 ├── agents/                            # 4 specialist personas
 ├── references/                        # 7 supplementary checklists
 ├── hooks/                             # Session lifecycle hooks

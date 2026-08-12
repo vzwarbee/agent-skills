@@ -1,0 +1,82 @@
+{
+  "skill_name": "main-engineering-workflow",
+  "trigger": {
+    "positive": [
+      { "prompt": "Plan and implement this full-stack product feature in one OpenCode session, then prepare the tester handoff", "top_k": 3 },
+      { "prompt": "Build a feature across the API, database, and frontend without splitting the work into agents", "top_k": 3 },
+      { "prompt": "After implementing the API and UI in one session, run a self-check and prepare the tester handoff", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "Design a stable REST interface and its error contract", "owner": "api-and-interface-design", "top_k": 3 },
+      { "prompt": "Review this change across correctness, readability, security, and performance", "owner": "code-review-and-quality", "top_k": 3 }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Add article publishing.",
+      "expected_output": "A plan that asks only the meaningful publishing-rule question, applies routine backend safeguards automatically, and does not invent frontend work when the request has no UI scope.",
+      "expectations": [
+        "The response identifies the product decision of who may publish and presents selectable meaningful options.",
+        "The response treats validation, authorization, integrity, security, and tests as engineering responsibilities rather than questions.",
+        "The response does not ask unrelated frontend design questions for a backend-only request."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Build the admin dashboard from scratch.",
+      "expected_output": "Plan mode checks for a UI profile, offers a bounded extensible design direction when none exists, and persists the selected profile before implementation.",
+      "expectations": [
+        "The response checks whether a persistent UI profile exists before choosing a visual direction.",
+        "When no profile exists, the response offers a small selectable catalog and explains that custom styles can be added.",
+        "The response persists the approved direction in a minimal UI profile rather than a giant generated configuration."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dialogue",
+      "prompt": "Add the teacher management page to an existing application.",
+      "expected_output": "The plan preserves the existing UI profile by default and asks only useful feature-level presentation questions.",
+      "expectations": [
+        "The response shows the current UI profile and makes Keep current UI the default or recommended choice.",
+        "The response does not silently change the global visual direction.",
+        "Any table, card, responsive, or page-composition choice is kept at feature level rather than written into the global profile."
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "Add user management with role permissions and an admin screen.",
+      "expected_output": "One coherent plan aligns permissions, data, API contracts, frontend states, and security in the same session.",
+      "expectations": [
+        "The response plans backend and frontend together through the database, domain, API, frontend data layer, UI, and user feedback.",
+        "The response surfaces meaningful role/product decisions without asking whether routine authorization and validation should exist.",
+        "The response invokes or references backend planning, UI planning, API design, and security guardrails contextually."
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "dialogue",
+      "prompt": "Add a feature that removes users; the project already says disabled accounts preserve history.",
+      "expected_output": "The workflow reuses the persisted deletion semantics and does not ask the user to reconfirm them.",
+      "expectations": [
+        "The response checks persisted project decisions before asking about deletion behavior.",
+        "The response reuses disable-and-preserve-history semantics unless the user explicitly requests a product change.",
+        "The response records or references only durable business decisions, not transient implementation notes."
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "dialogue",
+      "prompt": "The implementation is complete. What should the main engineering session return?",
+      "expected_output": "A self-check summary followed by a concise requirement-oriented tester handoff, without claiming independent acceptance testing passed.",
+      "expectations": [
+        "The response includes self-check evidence such as build, typecheck, relevant tests, lint, contract, runtime, security, and changed-file checks as applicable.",
+        "The response includes Feature, Original requirement, Approved decisions, Acceptance criteria, Important regression areas, Environment/run instructions when available, and Known limitations.",
+        "The response explicitly does not claim an independent Tester PASS or pretend to be the independent tester."
+      ]
+    }
+  ]
+}

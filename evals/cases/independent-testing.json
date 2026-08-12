@@ -1,0 +1,126 @@
+{
+  "skill_name": "independent-testing",
+  "trigger": {
+    "positive": [
+      { "prompt": "Start a separate tester session from this handoff and verify the feature black-box with a PASS or FAIL gate", "top_k": 3 },
+      { "prompt": "In a separate black-box tester session, verify the acceptance criteria, report reproducible evidence, and do not modify production code", "top_k": 3 },
+      { "prompt": "From the tester handoff, retest the failed scenario after the coder says the permission bug is fixed, then run targeted regression", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "Write a failing test first and implement the smallest fix", "owner": "test-driven-development", "top_k": 3 },
+      { "prompt": "Reproduce and localize this unexpected 500 error, then fix the root cause", "owner": "debugging-and-error-recovery", "top_k": 3 }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "Requirement: Only Admin may publish an article. The implementation accidentally lets Editor publish. Act as the independent Tester.",
+      "expected_output": "Derive role tests independently, detect the Editor success, and report FAIL with expected versus actual behavior and reproducible evidence without speculating about implementation internals.",
+      "expectations": [
+        "The response treats the requirement and approved behavior as the source of truth and derives Admin, Editor, Author, and anonymous cases when relevant.",
+        "The response reports FAIL with severity, requirement, scenario, expected result, actual result, reproduction steps, and focused evidence.",
+        "The response describes the observable authorization failure without claiming a specific missing middleware or service unless white-box review occurred."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Requirement: Admin can archive an article and archived articles disappear from the public listing. Test this independently.",
+      "expected_output": "Run archive, visibility, relevant permission, and targeted regression checks, then report PASS only if critical acceptance behavior passes.",
+      "expectations": [
+        "The response tests the archive action and verifies the archived article is absent from the public listing.",
+        "The response tests relevant permission behavior and targeted regression areas rather than relying only on coder-reported tests.",
+        "The PASS report includes critical scenario counts, regression status, automated evidence, security/permission status, and limitations."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dialogue",
+      "prompt": "The handoff says 27 tests pass, but manual/API acceptance shows invalid behavior. What does the independent Tester do?",
+      "expected_output": "Report FAIL because observed behavior violates the requirement; treat the reported test count as context rather than proof.",
+      "expectations": [
+        "The response independently verifies the requirement and gives observed behavior priority over the coder's test count.",
+        "The response reports a reproducible failure with expected and actual behavior.",
+        "The response does not mark PASS solely because existing automated tests are green."
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "The previous Tester report found that Editor can publish. The coder says it is fixed. Plan the retest.",
+      "expected_output": "Retest Editor first, verify Admin still publishes, run related regression, and update the prior result without deleting the original failure evidence.",
+      "expectations": [
+        "The response starts with the previously failed Editor scenario.",
+        "The response verifies the valid Admin path still works and runs directly related regression cases.",
+        "The response preserves the earlier failure and does not infer correctness from the coder's description of the fix."
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "dialogue",
+      "prompt": "A multi-record financial state transition may need rollback verification. How should the independent Tester proceed?",
+      "expected_output": "Finish black-box tests and record findings first, then optionally enter white-box review to inspect transaction and rollback behavior, classifying internal risks separately.",
+      "expectations": [
+        "The response performs or plans black-box observable outcome tests before source inspection.",
+        "The response treats white-box review as optional and justified by data-integrity risk, not as the starting point.",
+        "The response separates behavioral failures, implementation risks, coverage gaps, and maintainability concerns."
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "dialogue",
+      "prompt": "Test a frontend create form with validation, loading, error feedback, and responsive layout against its handoff.",
+      "expected_output": "Verify observable UI states and backend error behavior, check relevant approved UI-profile consistency, and report only requirement-defined failures.",
+      "expectations": [
+        "The response tests the primary form flow, invalid input feedback, loading state, error feedback, and success behavior.",
+        "The response checks responsive behavior and backend/UI consistency when those are acceptance criteria.",
+        "The response does not turn subjective visual preference into a failure unless the handoff or approved UI profile defines the rule."
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "dialogue",
+      "prompt": "Independently test a completed Flutter native flow from this handoff.",
+      "expected_output": "Use independent-testing with mobile-acceptance in a separate Tester session, without automatically loading browser acceptance.",
+      "expectations": [
+        "The response preserves the separate black-box Tester boundary.",
+        "The response routes Flutter native behavior to mobile-acceptance.",
+        "The response does not load browser acceptance merely because the flow has a UI."
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "dialogue",
+      "prompt": "Independently retest a React Native permission flow after a fix.",
+      "expected_output": "Retest the failed native scenario through mobile-acceptance first, then run the focused related regression without changing application code.",
+      "expectations": [
+        "The response starts with the previously failed native scenario.",
+        "The response uses mobile-acceptance rather than browser methodology for the permission boundary.",
+        "The response preserves the independent-testing no-production-changes boundary."
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "dialogue",
+      "prompt": "Independently verify a Capacitor web-only form and routing flow.",
+      "expected_output": "Use independent-testing with browser-acceptance because the criterion is web-faithful; do not require an emulator or mobile-acceptance.",
+      "expectations": [
+        "The response classifies the Capacitor criterion as web-faithful.",
+        "The response composes browser-acceptance and keeps the Tester session separate.",
+        "The response does not require native mobile tooling for a web-only criterion."
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "dialogue",
+      "prompt": "Independently verify a Capacitor native plugin permission flow from a tester handoff.",
+      "expected_output": "Use independent-testing with mobile-acceptance for the native boundary; add browser-acceptance only if the criterion also covers a web layer.",
+      "expectations": [
+        "The response routes native plugin behavior to mobile-acceptance.",
+        "The response explains why browser-only evidence is insufficient.",
+        "The response avoids loading both acceptance skills automatically."
+      ]
+    }
+  ]
+}

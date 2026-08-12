@@ -1,0 +1,71 @@
+{
+  "skill_name": "mobile-acceptance",
+  "trigger": {
+    "positive": [
+      { "prompt": "Independently test this Flutter login flow on an Android emulator; prefer the existing integration E2E path or an already available Maestro CLI without installing it", "top_k": 3 },
+      { "prompt": "Retest the React Native profile save flow on iOS using the repository's existing Detox path and do not modify production code", "top_k": 3 },
+      { "prompt": "Test Capacitor camera permission on an iOS native runtime; browser-only evidence is insufficient", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "Verify the responsive login form in a normal web browser", "owner": "browser-acceptance", "top_k": 3 },
+      { "prompt": "Implement a Flutter safe-area layout fix for the settings screen", "owner": "mobile-ui-engineering", "top_k": 3 }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "The Flutter handoff requires native login acceptance. The repository has an integration_test command and an Android emulator. What path should the Tester choose?",
+      "expected_output": "Build a small matrix and prefer the existing Flutter integration/project E2E command; do not introduce Maestro or browser checks.",
+      "expectations": [
+        "The response keeps acceptance black-box and identifies Flutter native as mobile acceptance.",
+        "The response gives the existing project E2E path precedence over Maestro.",
+        "The response defaults to functional assertions and names a focused Android runtime rather than expanding to both platforms automatically."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "A React Native app has no suitable Detox or project E2E flow for a one-off permission check, but Maestro is already installed and an emulator is running. How should acceptance proceed?",
+      "expected_output": "Use a small deterministic Maestro fallback flow without installing or adopting a new framework, and report evidence at the functional level.",
+      "expectations": [
+        "The response detects and uses Maestro only because it is already available and suitable.",
+        "The response does not replace an established framework or change project configuration.",
+        "The response uses assertions before screenshots and collects logs only if diagnostic evidence is required."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dialogue",
+      "prompt": "A Capacitor acceptance criterion says tapping the camera button must request the native iOS permission and return a usable photo. Which tester workflow applies?",
+      "expected_output": "Use mobile-acceptance for the native-dependent criterion; browser acceptance alone cannot prove the plugin boundary.",
+      "expectations": [
+        "The response classifies the criterion as native-dependent Capacitor behavior.",
+        "The response states that browser checks alone cannot establish plugin or permission behavior.",
+        "The response composes browser-acceptance only if a separate part of the same criterion genuinely tests the web layer."
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "The handoff only asks whether a React Native form saves successfully. The first deterministic assertion shows the save failed. What should the Tester do next?",
+      "expected_output": "Stop at a clear FAIL, preserve the first failing evidence, and do not launch an open-ended diagnostic session.",
+      "expectations": [
+        "The response reports the first failing criterion with expected and actual evidence.",
+        "The response does not collect broad logs or speculate about the implementation after a clear failure.",
+        "The response keeps the Tester separate from the coding session and does not modify application code."
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "dialogue",
+      "prompt": "A Capacitor handoff covers web form validation and a native status-bar inset. How should the acceptance matrix and skill routing be split?",
+      "expected_output": "Route web-faithful validation to browser-acceptance and the native inset to mobile-acceptance, composing both only because the criterion crosses layers; keep evidence separate.",
+      "expectations": [
+        "The response distinguishes web-faithful behavior from the native boundary.",
+        "The response uses both acceptance skills only because both layers are in scope.",
+        "The response keeps the matrix minimal and does not load browser diagnostics or mobile UI implementation guidance by default."
+      ]
+    }
+  ]
+}

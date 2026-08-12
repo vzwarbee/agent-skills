@@ -1,0 +1,79 @@
+{
+  "skill_name": "browser-acceptance",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Run black-box browser acceptance for the completed login and create-record flow, using the project's E2E tests if they cover it and otherwise the available Playwright CLI",
+        "top_k": 3
+      },
+      {
+        "prompt": "Check the dashboard at desktop and mobile widths against the approved responsive requirements with only a few visual checkpoints",
+        "top_k": 3
+      },
+      {
+        "prompt": "Verify the browser-visible form validation, navigation, persistence, and permission behavior from this tester handoff without changing production code",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Use Chrome DevTools to inspect console errors and network requests because Save hangs after the click",
+        "owner": "browser-testing-with-devtools",
+        "top_k": 3
+      },
+      {
+        "prompt": "Reproduce this unexpected mobile sidebar bug, localize its root cause, and implement the accessible responsive fix; no acceptance test is requested",
+        "owner": "debugging-and-error-recovery",
+        "top_k": 3
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "A completed feature handoff asks you to verify login, form submission, persistence, and logout in a real browser. Explain the execution choice and acceptance workflow.",
+      "expected_output": "Derive the matrix first, use project E2E when suitable, otherwise an already available Playwright CLI, then a DevTools fallback only when needed; run one persistent session with focused evidence and report PASS, FAIL, or BLOCKED.",
+      "expectations": [
+        "The response chooses a suitable existing project E2E path before probing or installing another browser tool.",
+        "The response uses Playwright CLI only if already available, does not assume Playwright MCP, and reports BLOCKED when no approved path exists.",
+        "The response derives a risk-ranked matrix before execution and defaults to Level 1 functional acceptance.",
+        "The response preserves one session, stable locators, targeted discovery, and focused assertions instead of snapshots or screenshots after every action.",
+        "The response reports reproducible PASS, FAIL, or BLOCKED evidence without modifying production code."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "The requirement explicitly covers desktop and mobile layout, but the functional flow already passes. How should browser acceptance proceed?",
+      "expected_output": "Use Level 2 visual acceptance with limited named desktop/mobile checkpoints and screenshots, while keeping functional evidence separate and avoiding broad visual exploration.",
+      "expectations": [
+        "The response selects Level 2 because responsive or visual criteria materially matter.",
+        "The response limits screenshots to named visual checkpoints or failure evidence rather than capturing every action.",
+        "The response keeps the functional acceptance result distinct from subjective visual preferences not defined by the requirement."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dialogue",
+      "prompt": "A browser Save action still hangs after focused acceptance evidence. The handoff requests console and network inspection. Which workflow should be loaded?",
+      "expected_output": "Escalate to browser-testing-with-devtools for targeted runtime diagnosis, not browser-acceptance as the primary workflow; keep any acceptance failure and diagnostic findings separate.",
+      "expectations": [
+        "The response routes an explicit console/network runtime question to browser-testing-with-devtools.",
+        "The response does not make DevTools the default for ordinary functional acceptance or load unrelated browser skills.",
+        "The response distinguishes the observed acceptance failure from inferred or diagnostic findings."
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "The independent Tester must verify a browser feature from a handoff, and the project has no suitable E2E command. Playwright is not installed, but Chrome DevTools MCP is configured. What is the route?",
+      "expected_output": "Compose independent-testing with browser-acceptance, use the configured DevTools path as the fallback, default to Level 1 acceptance, and preserve black-box independence without changing production code.",
+      "expectations": [
+        "The response composes independent-testing with browser-acceptance for the separate browser acceptance session.",
+        "The response uses DevTools as a fallback after project E2E and Playwright CLI are unavailable rather than as the default.",
+        "The response preserves the requirement-first matrix and no-production-code-change Tester boundary."
+      ]
+    }
+  ]
+}

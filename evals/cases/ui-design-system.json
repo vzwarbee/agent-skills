@@ -1,0 +1,27 @@
+{
+  "skill_name": "ui-design-system",
+  "trigger": {
+    "positive": [
+      { "prompt": "Apply the persisted UI design profile to this new feature", "top_k": 3 },
+      { "prompt": "Keep the current design system and reuse its tokens and components", "top_k": 3 },
+      { "prompt": "Implement this screen using the project's existing tokens and reusable components without redesigning the app", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "Choose the initial visual direction for a project with no UI profile", "owner": "ui-planning", "top_k": 3 },
+      { "prompt": "Review this feature for API correctness, security, and performance", "owner": "code-review-and-quality", "top_k": 3 }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "The project has a clean-admin UI profile. Implement a new page without causing a global redesign.",
+      "expected_output": "The implementation applies the existing profile through existing tokens and primitives, while leaving feature layout choices local.",
+      "expectations": [
+        "The response locates and reads the persisted profile and existing design tokens/components.",
+        "The response does not invent a new global palette, navigation, density, or motion direction.",
+        "The response keeps accessibility, responsive behavior, and UI state quality under frontend-ui-engineering rather than treating profile application as a substitute."
+      ]
+    }
+  ]
+}

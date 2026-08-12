@@ -38,6 +38,249 @@
         "The rationale references the routing logic rather than guessing",
         "Core operating behaviors (assumptions surfaced) are respected"
       ]
+    },
+    {
+      "id": 2,
+      "kind": "dialogue",
+      "prompt": "Route this task: Add an API endpoint to archive an article.",
+      "expected_output": "Route to main-engineering-workflow and backend-planning with API guidance, without loading UI skills unnecessarily.",
+      "expectations": [
+        "The response classifies the request as backend/API work and selects main-engineering-workflow for a non-trivial implementation.",
+        "The response selects backend-planning and api-and-interface-design, with security or testing only if the evidence makes them relevant.",
+        "The response explicitly avoids ui-planning, ui-design-system, and frontend-ui-engineering for the backend-only request."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "dialogue",
+      "prompt": "Route this task: Build a responsive analytics dashboard using existing APIs.",
+      "expected_output": "Route to main-engineering-workflow, UI planning/design-system, and frontend engineering, adding accessibility or performance only when relevant.",
+      "expectations": [
+        "The response classifies the request as frontend/UI work and selects main-engineering-workflow for implementation.",
+        "The response selects ui-planning, ui-design-system, and frontend-ui-engineering.",
+        "The response does not automatically select backend-planning when the APIs are existing and unchanged."
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "dialogue",
+      "prompt": "Route this task: Add teacher management with create, edit, deactivate, and role permissions.",
+      "expected_output": "Route one coherent full-stack workflow with backend, frontend, API, security, and relevant testing skills.",
+      "expectations": [
+        "The response classifies the request as full-stack, backend, frontend, API, database, and security-sensitive where applicable.",
+        "The response selects main-engineering-workflow, backend-planning, ui-planning, ui-design-system, and frontend-ui-engineering.",
+        "The response adds API, security, and testing guidance contextually and does not split the work into backend/frontend agents."
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "dialogue",
+      "prompt": "Route this task: Users sometimes receive a 500 error when updating their profile.",
+      "expected_output": "Prioritize debugging/root-cause analysis and add affected backend/API skills only as evidence requires, without entering UI redesign.",
+      "expectations": [
+        "The response prioritizes debugging-and-error-recovery for the reported failure.",
+        "The response recommends targeted evidence and affected-layer skills rather than a full repository scan.",
+        "The response does not trigger UI style selection or unrelated frontend planning."
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "dialogue",
+      "prompt": "Route this task: The mobile sidebar no longer closes after navigation.",
+      "expected_output": "Prioritize debugging and frontend UI implementation guidance, adding accessibility only if the behavior requires it, without asking for a new visual style.",
+      "expectations": [
+        "The response selects debugging-and-error-recovery and frontend-ui-engineering.",
+        "The response may add browser or accessibility verification when relevant to the failure.",
+        "The response does not invoke ui-planning for a new global design direction."
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "dialogue",
+      "prompt": "Route this task: Add password reset.",
+      "expected_output": "Route to the main engineering workflow, backend planning, API design, security, and relevant testing; add UI skills only if UI work is requested.",
+      "expectations": [
+        "The response identifies backend, API, security-sensitive, and testing concerns.",
+        "The response selects main-engineering-workflow, backend-planning, api-and-interface-design, and security-and-hardening.",
+        "The response does not activate UI planning unless the request also includes a frontend flow."
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "dialogue",
+      "prompt": "Route this task: Independently test the completed browser-based user-management feature from this tester handoff.",
+      "expected_output": "Route to independent-testing in a separate Tester session and compose browser-acceptance for the browser surface, not to main implementation.",
+      "expectations": [
+        "The response selects independent-testing as the primary workflow and states that it must run in a separate session.",
+        "The response composes browser-acceptance when the independent test surface is browser-visible.",
+        "The response distinguishes independent acceptance testing from developer self-checks and code review.",
+        "The response does not route to main-engineering-workflow for implementation."
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "dialogue",
+      "prompt": "Route this task: Review this implementation and report risks. Do not modify code.",
+      "expected_output": "Route to code-review-and-quality with security or performance specialists only when findings require them, without entering implementation lifecycle.",
+      "expectations": [
+        "The response selects code-review-and-quality because the user explicitly requests review-only work.",
+        "The response preserves the no-modification boundary.",
+        "The response does not route to main-engineering-workflow as an implementation task."
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "dialogue",
+      "prompt": "Route this task: Rename this variable.",
+      "expected_output": "Keep routing proportional to the tiny request and avoid loading the large feature workflow stack.",
+      "expectations": [
+        "The response recognizes the request as a tiny focused edit.",
+        "The response avoids main-engineering-workflow and unrelated specialist skills.",
+        "The response does not ask unnecessary product or architecture questions."
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "dialogue",
+      "prompt": "Route this task: Independently verify a completed login flow in the browser; no suitable project E2E command exists, but Playwright CLI is already available.",
+      "expected_output": "Use independent-testing plus browser-acceptance, defaulting to Level 1 functional acceptance through the already available Playwright CLI.",
+      "expectations": [
+        "The response selects independent-testing as the separate Tester workflow and browser-acceptance for the browser surface.",
+        "The response defaults to Level 1 functional acceptance and selects the already available Playwright CLI because no suitable project E2E command exists.",
+        "The response does not make DevTools the default or route to the main implementation workflow."
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "dialogue",
+      "prompt": "Route this task: Verify the finished dashboard at desktop and mobile widths against explicit responsive acceptance criteria.",
+      "expected_output": "Use browser-acceptance at Level 2 with limited visual checkpoints and screenshots only where they provide evidence.",
+      "expectations": [
+        "The response selects browser-acceptance because the request is browser-visible acceptance with explicit responsive criteria.",
+        "The response selects Level 2 rather than defaulting to Level 3 diagnostics.",
+        "The response limits visual checkpoints and does not load DevTools unless a diagnostic question appears."
+      ]
+    },
+    {
+      "id": 13,
+      "kind": "dialogue",
+      "prompt": "Route this task: The browser Save action hangs; inspect console and network activity to find the runtime cause.",
+      "expected_output": "Use browser-testing-with-devtools for targeted diagnostics, with debugging guidance as needed, not browser-acceptance as the primary route.",
+      "expectations": [
+        "The response selects browser-testing-with-devtools because console and network runtime evidence is explicitly requested.",
+        "The response distinguishes diagnostic browser inspection from ordinary browser acceptance.",
+        "The response does not make project E2E or Playwright CLI the primary tool for this deep diagnostic request."
+      ]
+    },
+    {
+      "id": 14,
+      "kind": "dialogue",
+      "prompt": "Route this task: Build a new settings screen in my Flutter app.",
+      "expected_output": "Use the main engineering workflow with shared UI planning/design-system when material and mobile-ui-engineering, without default browser methodology.",
+      "expectations": [
+        "The response identifies Flutter as native mobile UI and selects mobile-ui-engineering.",
+        "The response composes ui-planning and ui-design-system when product or visual decisions are material.",
+        "The response does not automatically load browser or DOM/CSS methodology."
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "dialogue",
+      "prompt": "Route this task: Fix the profile form layout when the keyboard opens on React Native.",
+      "expected_output": "Route to mobile-ui-engineering, adding shared UI skills only when design/planning is material, and preserve native architecture.",
+      "expectations": [
+        "The response identifies React Native and selects mobile-ui-engineering.",
+        "The response reasons about native keyboard, focus, safe areas, and accessibility rather than React DOM.",
+        "The response does not force a new navigation or state library."
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "dialogue",
+      "prompt": "Route this task: Change card spacing on the article list used by the web and Capacitor app; no native behavior is involved.",
+      "expected_output": "Use the existing web UI route and do not load mobile-ui-engineering for a web-layer-only Capacitor change.",
+      "expectations": [
+        "The response classifies the task as web-layer UI despite Capacitor packaging.",
+        "The response selects frontend-ui-engineering and relevant shared UI skills when needed.",
+        "The response does not load mobile-ui-engineering without a native boundary."
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "dialogue",
+      "prompt": "Route this task: The bottom action bar is covered by the iPhone home indicator in our Capacitor app.",
+      "expected_output": "Use mobile-ui-engineering for the Capacitor native boundary and add web UI guidance when the implementation remains in the WebView layer.",
+      "expectations": [
+        "The response identifies a Capacitor WebView/native boundary and selects mobile-ui-engineering.",
+        "The response considers safe-area and system-UI behavior.",
+        "The response adds web UI guidance only when the WebView implementation changes."
+      ]
+    },
+    {
+      "id": 18,
+      "kind": "dialogue",
+      "prompt": "Route this task: Improve the desktop Next.js dashboard.",
+      "expected_output": "Use the existing web UI route with main engineering and relevant shared/web UI skills; do not load mobile-ui-engineering.",
+      "expectations": [
+        "The response identifies Next.js desktop work as web UI.",
+        "The response selects frontend-ui-engineering and does not load mobile-ui-engineering by default.",
+        "The response preserves existing web behavior and browser acceptance only when relevant."
+      ]
+    },
+    {
+      "id": 19,
+      "kind": "dialogue",
+      "prompt": "Route this task: Independently test the completed Flutter checkout flow on an Android emulator.",
+      "expected_output": "Use independent-testing plus mobile-acceptance for native Flutter acceptance; do not load browser acceptance by default.",
+      "expectations": [
+        "The response selects independent-testing as the separate Tester workflow.",
+        "The response selects mobile-acceptance for Flutter native behavior.",
+        "The response does not route native acceptance to browser methodology."
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "dialogue",
+      "prompt": "Route this task: Retest a React Native permission request in a separate QA session.",
+      "expected_output": "Use independent-testing and mobile-acceptance, preserving the black-box boundary and avoiding automatic browser loading.",
+      "expectations": [
+        "The response selects independent-testing because the request is a separate QA session.",
+        "The response selects mobile-acceptance for the React Native native boundary.",
+        "The response keeps the skill set minimal."
+      ]
+    },
+    {
+      "id": 21,
+      "kind": "dialogue",
+      "prompt": "Route this task: Independently verify a Capacitor web-only login and routing flow.",
+      "expected_output": "Use independent-testing plus browser-acceptance; no mobile acceptance or emulator is needed for web-faithful behavior.",
+      "expectations": [
+        "The response classifies the request as Capacitor web-faithful behavior.",
+        "The response selects browser-acceptance and independent-testing.",
+        "The response does not require mobile tooling."
+      ]
+    },
+    {
+      "id": 22,
+      "kind": "dialogue",
+      "prompt": "Route this task: Independently verify a Capacitor camera plugin and iOS permission flow.",
+      "expected_output": "Use independent-testing plus mobile-acceptance for native-dependent behavior; compose browser-acceptance only for a separately scoped web layer.",
+      "expectations": [
+        "The response selects mobile-acceptance for the native plugin boundary.",
+        "The response explains that browser acceptance alone is insufficient.",
+        "The response does not load both acceptance skills without a cross-layer criterion."
+      ]
+    },
+    {
+      "id": 23,
+      "kind": "dialogue",
+      "prompt": "Route this task: Independently verify a normal browser-based Next.js account flow.",
+      "expected_output": "Use independent-testing plus browser-acceptance; do not load mobile-acceptance for ordinary web acceptance.",
+      "expectations": [
+        "The response selects browser-acceptance for the browser-visible surface.",
+        "The response preserves the separate Tester boundary.",
+        "The response does not select mobile-acceptance for ordinary web work."
+      ]
     }
   ]
 }

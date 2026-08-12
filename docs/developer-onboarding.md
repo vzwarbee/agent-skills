@@ -34,7 +34,7 @@ git clone https://github.com/addyosmani/agent-skills.git
 cd agent-skills
 ```
 
-There's no build step and no `package.json`; validators are plain Node scripts. You need:
+The skills themselves are markdown-first. The repository also contains a dependency-free npm distribution CLI under `src/`; there is no compile step. You need:
 
 - **Node 20+** (what CI runs) for the `scripts/` validators
 - **bash** (+ `jq` recommended) for the hook regression test
