@@ -3,18 +3,18 @@
   "version": "0.6.6",
   "description": "Production-grade engineering skills for AI coding agents covering the full software development lifecycle from spec to ship.",
   "author": {
-    "name": "Addy Osmani",
-    "url": "https://github.com/addyosmani"
+    "name": "vzwarbee",
+    "url": "https://github.com/vzwarbee"
   },
-  "homepage": "https://github.com/addyosmani/agent-skills",
-  "repository": "https://github.com/addyosmani/agent-skills",
+  "homepage": "https://github.com/vzwarbee/agent-skills",
+  "repository": "https://github.com/vzwarbee/agent-skills",
   "license": "MIT",
   "skills": "./skills/",
   "interface": {
     "displayName": "Agent Skills",
     "shortDescription": "Senior-engineer workflows for AI coding agents: spec, plan, build, test, review, ship.",
-    "longDescription": "Agent Skills bundles 33 production engineering workflows from Addy Osmani, including shared session and mobile UI workflows, a single-session OpenCode full-stack workflow, token-efficient browser and mobile acceptance, and a separate independent tester session plus requirements, planning, implementation, testing, review, and shipping.",
-    "developerName": "Addy Osmani",
+    "longDescription": "A vzwarbee-maintained distribution based on Addy Osmani's Agent Skills, bundling 33 production engineering workflows, shared session and mobile UI workflows, token-efficient browser and mobile acceptance, and a separate independent tester session.",
+    "developerName": "vzwarbee",
     "category": "Productivity",
     "capabilities": [
       "Interactive",

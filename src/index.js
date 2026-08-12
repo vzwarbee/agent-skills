@@ -9,10 +9,10 @@ const { readState, writeState, statePath } = require('./core/state');
 const { mergeManagedBlock, removeManagedBlock, hasManagedBlock } = require('./core/managed-block');
 const { copyDirectory, ensureDirectory, readJson, safeRemove, writeTextAtomic, pathExists } = require('./core/filesystem');
 
-const PACKAGE_NAME = '@lecuong/agent-skills';
+const PACKAGE_NAME = '@vzwarbee/agent-skills';
 const STATE_SCHEMA_VERSION = 1;
 const SKILLS_MANIFEST = '.agent-skills-manifest.json';
-const COMMAND_MARKER = 'lecuong-agent-skills:command';
+const COMMAND_MARKER = 'vzwarbee-agent-skills:command';
 
 function packageRoot() {
   return path.resolve(__dirname, '..');
@@ -304,7 +304,7 @@ function install({ root = packageRoot(), env = process.env, selected = null, mod
   return report;
 }
 
-function doctor({ root = packageRoot(), env = process.env }) {
+function doctor({ root = packageRoot(), env = process.env } = {}) {
   const version = packageVersion(root);
   const stored = readState(stateDirectory(env));
   const report = { command: 'doctor', version, statePath: statePath(stateDirectory(env)), agents: [], errors: [], warnings: [] };
@@ -346,7 +346,7 @@ function doctor({ root = packageRoot(), env = process.env }) {
   return report;
 }
 
-function uninstall({ env = process.env }) {
+function uninstall({ env = process.env } = {}) {
   const stored = readState(stateDirectory(env));
   const report = { command: 'uninstall', agents: [], errors: [], warnings: [], statePath: statePath(stateDirectory(env)) };
   if (!stored) {

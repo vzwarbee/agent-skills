@@ -1,12 +1,12 @@
 # Public Distribution CLI
 
-The maintained distribution is prepared for the npm package `@lecuong/agent-skills`. Users do not need to clone this repository or run Git commands.
+The maintained distribution is published as `@vzwarbee/agent-skills`. Users do not need to clone this repository or run Git commands.
 
 ```bash
-npx @lecuong/agent-skills@latest install
-npx @lecuong/agent-skills@latest update
-npx @lecuong/agent-skills@latest doctor
-npx @lecuong/agent-skills@latest uninstall
+npx @vzwarbee/agent-skills@latest install
+npx @vzwarbee/agent-skills@latest update
+npx @vzwarbee/agent-skills@latest doctor
+npx @vzwarbee/agent-skills@latest uninstall
 ```
 
 `install` detects supported agents and installs shared skills plus only the adapters each agent needs. Use `--agent opencode,codex` to select agents explicitly. Supported initial adapters are OpenCode, Codex, Claude Code, Cursor skills, and Gemini CLI. Cursor global rules remain settings-managed and therefore are not edited by this CLI. Windsurf, Kiro, GitHub Copilot, Antigravity, and Command Code remain deferred until their current user-level skill/command formats can be integrated from confirmed repository evidence.
@@ -16,9 +16,9 @@ npx @lecuong/agent-skills@latest uninstall
 Global instruction files use these stable markers:
 
 ```markdown
-<!-- lecuong-agent-skills:start -->
+<!-- vzwarbee-agent-skills:start -->
 Managed content
-<!-- lecuong-agent-skills:end -->
+<!-- vzwarbee-agent-skills:end -->
 ```
 
 Only the marked block is replaced or removed. Missing, duplicated, or out-of-order markers stop the affected operation without overwriting the file.

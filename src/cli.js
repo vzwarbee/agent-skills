@@ -4,7 +4,7 @@
 const { install, doctor, uninstall, parseAgents } = require('./index');
 
 function usage() {
-  return `Agent Skills distribution CLI\n\nUsage: agent-skills <install|update|doctor|uninstall> [--agent <name,...>] [--json]\n\nSupported agents: opencode, codex, claude, cursor, gemini\n`;
+  return `Agent Skills distribution CLI\n\nUsage: agent-skills <install|update|doctor|uninstall> [--agent <name,...>] [--json]\n\nPublic commands:\n  npx @vzwarbee/agent-skills@latest install\n  npx @vzwarbee/agent-skills@latest update\n  npx @vzwarbee/agent-skills@latest doctor\n  npx @vzwarbee/agent-skills@latest uninstall\n\nSupported agents: opencode, codex, claude, cursor, gemini\n`;
 }
 
 function parseArgs(argv) {
@@ -30,8 +30,14 @@ function formatReport(report) {
   for (const agent of report.agents || []) {
     lines.push(`\n${agent.name}`);
     for (const [component, result] of Object.entries(agent.components || {})) {
-      const ok = result.ok === true || result.managed === true || result.removed === true || result.removed === false && !result.error;
-      lines.push(`  ${ok ? '✓' : result.skipped ? '-' : '✗'} ${component}${result.path ? ` (${result.path})` : ''}`);
+      const ok = result.ok === true
+        || result.managed === true
+        || Array.isArray(result.managed) && !result.errors?.length
+        || result.removed === true
+        || Array.isArray(result.removed) && !result.error
+        || result.removed === false && !result.error;
+      const skipped = result.skipped === true || result.managed === false && !result.path && !result.error;
+      lines.push(`  ${ok ? '✓' : skipped ? '-' : '✗'} ${component}${result.path ? ` (${result.path})` : ''}`);
       if (result.missing?.length) lines.push(`    missing: ${result.missing.join(', ')}`);
     }
   }

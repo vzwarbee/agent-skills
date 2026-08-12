@@ -4,6 +4,21 @@
 
 Skills encode the workflows, quality gates, and best practices that senior engineers use when building software. These ones are packaged so AI agents follow them consistently across every phase of development.
 
+This is the `vzwarbee` maintained distribution, based on [Addy Osmani's upstream Agent Skills](https://github.com/addyosmani/agent-skills). Upstream authorship and attribution are preserved; this fork adds a public multi-agent installer and customized engineering, testing, browser, and mobile workflows.
+
+## Quick Install
+
+```bash
+npx @vzwarbee/agent-skills@latest install
+npx @vzwarbee/agent-skills@latest update
+npx @vzwarbee/agent-skills@latest doctor
+npx @vzwarbee/agent-skills@latest uninstall
+```
+
+Normal public usage does not require a Git clone, `git pull`, or manual symlinks. The distribution provides shared skills, thin adapters for supported agents, safe managed instruction blocks, and idempotent install/update/doctor/uninstall commands.
+
+Custom additions include the main engineering workflow, backend and UI planning, UI profile application, independent testing, token-efficient browser acceptance, mobile UI engineering and acceptance, and `agents-init`.
+
 <a href="https://trendshift.io/repositories/25200" target="_blank"><img src="https://trendshift.io/api/badge/repositories/25200" alt="addyosmani%2Fagent-skills | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
 ![Addy's Agent Skills](https://addyosmani.com/assets/images/addys-agent-skills.jpg)
@@ -40,9 +55,11 @@ Skills also activate automatically based on what you're doing — designing an A
 
 ---
 
-## Quick Start
+## Upstream and native installation options
 
-**Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
+The following options document Addy's upstream and tool-native installation paths. For this maintained distribution, use the public npm commands above.
+
+The open [skills CLI](https://github.com/vercel-labs/skills) installs upstream skills into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
 
 ```bash
 npx skills add addyosmani/agent-skills            # install all 33 skills
@@ -214,18 +231,9 @@ Skills are plain Markdown - they work with any agent that accepts system prompts
 
 Already installed? How you roll the pack out depends on your codebase. The **[Adoption Guide](docs/adoption-guide.md)** covers two paths: the full lifecycle from day one for a greenfield project, or an incremental, verification-first rollout for an established codebase.
 
-## Public distribution CLI
+## Public distribution details
 
-The maintained npm distribution lets users install and update the skills without cloning this repository:
-
-```bash
-npx @lecuong/agent-skills@latest install
-npx @lecuong/agent-skills@latest update
-npx @lecuong/agent-skills@latest doctor
-npx @lecuong/agent-skills@latest uninstall
-```
-
-Use `--agent opencode,codex` for explicit selection. Updates touch only agents previously managed by this package, and global instruction files are changed only inside package-owned managed blocks. See [docs/distribution-cli.md](docs/distribution-cli.md) for supported adapters and safety details. Upstream synchronization and npm releases are maintainer-side; users do not need Git.
+Use `--agent opencode,codex` for explicit selection. Updates touch only agents previously managed by this package, and global instruction files are changed only inside package-owned managed blocks. See [docs/distribution-cli.md](docs/distribution-cli.md) for supported adapters and safety details. Upstream synchronization and npm releases are maintainer-side.
 
 ---
 

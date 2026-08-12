@@ -1,7 +1,7 @@
 'use strict';
 
-const START = '<!-- lecuong-agent-skills:start -->';
-const END = '<!-- lecuong-agent-skills:end -->';
+const START = '<!-- vzwarbee-agent-skills:start -->';
+const END = '<!-- vzwarbee-agent-skills:end -->';
 
 class ManagedBlockError extends Error {}
 

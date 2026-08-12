@@ -9,6 +9,11 @@ const test = require('node:test');
 
 const ROOT = path.resolve(__dirname, '..');
 const { install, doctor, uninstall, packageVersion } = require('../src');
+const { usage, formatReport } = require('../src/cli');
+const PACKAGE_METADATA = JSON.parse(read(path.join(ROOT, 'package.json')));
+
+const PACKAGE_NAME = '@vzwarbee/agent-skills';
+const MANAGED_MARKER = 'vzwarbee-agent-skills';
 
 function makeEnvironment() {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-home-'));
@@ -28,10 +33,18 @@ function read(filePath) { return fs.readFileSync(filePath, 'utf8'); }
 function exists(filePath) { return fs.existsSync(filePath); }
 function opencodePath(home, relative) { return path.join(home, relative); }
 
+function npmChildEnvironment() {
+  const env = { ...process.env };
+  for (const name of Object.keys(env)) {
+    if (name.toLowerCase() === 'npm_config_dry_run') delete env[name];
+  }
+  return env;
+}
+
 function packageFixture(version) {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-package-'));
   fs.cpSync(path.join(ROOT, 'skills'), path.join(fixture, 'skills'), { recursive: true });
-  fs.writeFileSync(path.join(fixture, 'package.json'), JSON.stringify({ name: '@lecuong/agent-skills', version }));
+  fs.writeFileSync(path.join(fixture, 'package.json'), JSON.stringify({ name: PACKAGE_NAME, version }));
   return fixture;
 }
 
@@ -42,8 +55,13 @@ test('install creates shared skills, thin adapter, managed instructions, state, 
   assert.ok(exists(opencodePath(home, '.agents/skills/using-agent-skills/SKILL.md')));
   assert.ok(exists(opencodePath(home, '.agents/skills/agents-init/SKILL.md')));
   assert.ok(exists(opencodePath(home, '.config/opencode/commands/agents-init.md')));
-  assert.match(read(opencodePath(home, '.config/opencode/AGENTS.md')), /lecuong-agent-skills:start/);
-  assert.ok(exists(path.join(home, '.agent-skills/state.json')));
+  assert.match(read(opencodePath(home, '.config/opencode/AGENTS.md')), /vzwarbee-agent-skills:start/);
+  const state = JSON.parse(read(path.join(home, '.agent-skills/state.json')));
+  assert.equal(state.schemaVersion, 1);
+  assert.equal(state.packageName, PACKAGE_NAME);
+  assert.equal(state.packageVersion, '1.0.0');
+  assert.deepEqual(Object.keys(state.agents), ['opencode']);
+  assert.equal(JSON.stringify(state).match(/password|secret|api[_-]?key|token/i), null);
   const health = doctor({ root: ROOT, env });
   assert.equal(health.errors.length, 0);
 });
@@ -57,10 +75,10 @@ test('install preserves existing user instructions and repeated install is idemp
   install({ root: ROOT, env, selected: ['opencode'] });
   install({ root: ROOT, env, selected: ['opencode'] });
   const content = read(instructionsPath);
-  assert.equal((content.match(/lecuong-agent-skills:start/g) || []).length, 1);
-  assert.equal((content.match(/lecuong-agent-skills:end/g) || []).length, 1);
+  assert.equal((content.match(/vzwarbee-agent-skills:start/g) || []).length, 1);
+  assert.equal((content.match(/vzwarbee-agent-skills:end/g) || []).length, 1);
   assert.match(content, /# My personal rules\n\nNever modify this\./);
-  const restored = content.replace(/<!-- lecuong-agent-skills:start -->[\s\S]*?<!-- lecuong-agent-skills:end -->\n?/, '');
+  const restored = content.replace(/<!-- vzwarbee-agent-skills:start -->[\s\S]*?<!-- vzwarbee-agent-skills:end -->\n?/, '');
   assert.equal(restored, instructions);
 });
 
@@ -76,17 +94,17 @@ test('update changes only previously selected agents', () => {
 
 test('update refreshes the managed prompt and state version while preserving user text', () => {
   const { home, env } = makeEnvironment();
-  const versionA = packageFixture('1.0.0');
-  const versionB = packageFixture('1.0.1');
+  const versionA = packageFixture('0.9.0');
+  const versionB = packageFixture('1.0.0');
   const instructionsPath = path.join(home, '.config/opencode/AGENTS.md');
   fs.mkdirSync(path.dirname(instructionsPath), { recursive: true });
   fs.writeFileSync(instructionsPath, '# Keep this user rule.\n');
   install({ root: versionA, env, selected: ['opencode'] });
   const report = install({ root: versionB, env, mode: 'update' });
   assert.equal(report.errors.length, 0);
-  assert.match(read(instructionsPath), /Agent Skills \(managed by @lecuong\/agent-skills 1\.0\.1\)/);
+  assert.match(read(instructionsPath), /Agent Skills \(managed by @vzwarbee\/agent-skills 1\.0\.0\)/);
   assert.match(read(instructionsPath), /# Keep this user rule\./);
-  assert.equal(JSON.parse(read(path.join(home, '.agent-skills/state.json'))).packageVersion, '1.0.1');
+  assert.equal(JSON.parse(read(path.join(home, '.agent-skills/state.json'))).packageVersion, '1.0.0');
 });
 
 test('doctor reports a broken managed component without repairing it', () => {
@@ -132,27 +150,109 @@ test('corrupt managed markers stop update without overwriting the file', () => {
   const { home, env } = makeEnvironment();
   install({ root: ROOT, env, selected: ['opencode'] });
   const instructionsPath = path.join(home, '.config/opencode/AGENTS.md');
-  const corrupt = '# User content\n<!-- lecuong-agent-skills:start -->\n';
+  const corrupt = '# User content\n<!-- vzwarbee-agent-skills:start -->\n';
   fs.writeFileSync(instructionsPath, corrupt);
   const report = install({ root: ROOT, env, mode: 'update' });
   assert.ok(report.errors.some(error => error.includes('markers')));
   assert.equal(read(instructionsPath), corrupt);
 });
 
-test('packed artifact contains the runtime and installs without the source checkout', () => {
+test('all supported adapters install shared skills and only their thin integration files', () => {
+  const { home, env } = makeEnvironment();
+  const selected = ['opencode', 'codex', 'claude', 'cursor', 'gemini'];
+  const report = install({ root: ROOT, env, selected });
+  assert.equal(report.errors.length, 0);
+  for (const agent of selected) {
+    const skillsRoot = agent === 'opencode' ? '.agents/skills' : `.${agent}/skills`;
+    assert.ok(exists(path.join(home, skillsRoot, 'using-agent-skills/SKILL.md')), `${agent} shared skills missing`);
+    assert.ok(exists(path.join(home, skillsRoot, 'mobile-acceptance/SKILL.md')), `${agent} mobile acceptance missing`);
+  }
+  assert.ok(exists(path.join(home, '.config/opencode/commands/agents-init.md')));
+  assert.ok(exists(path.join(home, '.claude/commands/agents-init.md')));
+  assert.ok(exists(path.join(home, '.gemini/commands/agents-init.toml')));
+  assert.equal(exists(path.join(home, '.cursor/AGENTS.md')), false);
+});
+
+test('CLI help shows the public npx contract', () => {
+  const help = usage();
+  for (const command of ['install', 'update', 'doctor', 'uninstall']) {
+    assert.match(help, new RegExp(`npx @vzwarbee/agent-skills@latest ${command}`));
+  }
+  assert.doesNotMatch(help, /@lecuong|lecuong-agent-skills/);
+});
+
+test('CLI report marks array-valued skill install and uninstall results as successful', () => {
+  const installOutput = formatReport({
+    command: 'install',
+    version: '1.0.0',
+    agents: [{ name: 'opencode', components: { skills: { managed: ['agents-init'], skipped: [], errors: [] } } }],
+    warnings: [],
+    errors: [],
+  });
+  assert.match(installOutput, /✓ skills/);
+  const uninstallOutput = formatReport({
+    command: 'uninstall',
+    agents: [{ name: 'opencode', components: { skills: { removed: ['agents-init'], warnings: [] } } }],
+    warnings: [],
+    errors: [],
+  });
+  assert.match(uninstallOutput, /✓ skills/);
+});
+
+test('package metadata uses the public v1 identity and repository', () => {
+  assert.equal(PACKAGE_METADATA.name, PACKAGE_NAME);
+  assert.equal(PACKAGE_METADATA.version, '1.0.0');
+  assert.equal(PACKAGE_METADATA.repository.url, 'git+https://github.com/vzwarbee/agent-skills.git');
+  assert.equal(PACKAGE_METADATA.homepage, 'https://github.com/vzwarbee/agent-skills#readme');
+  assert.equal(PACKAGE_METADATA.bugs.url, 'https://github.com/vzwarbee/agent-skills/issues');
+});
+
+test('packed artifact contains the runtime, custom skills, and release assets and installs without the source checkout', () => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-pack-'));
-  const output = execFileSync('npm', ['pack', '--json', '--pack-destination', temporary], { cwd: ROOT, encoding: 'utf8' });
+  const npmEnv = npmChildEnvironment();
+  const output = execFileSync('npm', ['pack', '--json', '--pack-destination', temporary], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: npmEnv,
+  });
   const metadata = JSON.parse(output)[0];
-  assert.equal(metadata.name, '@lecuong/agent-skills');
+  assert.equal(metadata.name, PACKAGE_NAME);
   assert.ok(metadata.files.some(file => file.path === 'src/cli.js'));
-  assert.ok(metadata.files.some(file => file.path === 'skills/agents-init/SKILL.md'));
+  for (const skill of [
+    'agents-init',
+    'main-engineering-workflow',
+    'backend-planning',
+    'ui-planning',
+    'ui-design-system',
+    'independent-testing',
+    'browser-acceptance',
+    'mobile-ui-engineering',
+    'mobile-acceptance',
+    'using-agent-skills',
+  ]) {
+    assert.ok(metadata.files.some(file => file.path === `skills/${skill}/SKILL.md`), `${skill} missing from package`);
+  }
+  assert.ok(metadata.files.some(file => file.path === 'templates/opencode-global-AGENTS.md'));
+  assert.ok(metadata.files.some(file => file.path === '.codex-plugin/plugin.json'));
+  assert.ok(metadata.files.some(file => file.path === 'CHANGELOG.md'));
   const installRoot = path.join(temporary, 'consumer');
   fs.mkdirSync(installRoot);
-  execFileSync('npm', ['install', '--prefix', installRoot, '--no-save', '--ignore-scripts', path.join(temporary, metadata.filename)], { encoding: 'utf8' });
+  execFileSync('npm', ['install', '--prefix', installRoot, '--no-save', '--ignore-scripts', path.join(temporary, metadata.filename)], {
+    encoding: 'utf8',
+    env: npmEnv,
+  });
   const { home, env } = makeEnvironment();
-  const cliPath = path.join(installRoot, 'node_modules', '@lecuong', 'agent-skills', 'src', 'cli.js');
+  const installedRoot = path.join(installRoot, 'node_modules', '@vzwarbee', 'agent-skills');
+  const cliPath = path.join(installedRoot, 'src', 'cli.js');
   const result = execFileSync(process.execPath, [cliPath, 'install', '--agent', 'opencode', '--json'], { env, encoding: 'utf8' });
   assert.equal(JSON.parse(result).errors.length, 0);
   assert.ok(exists(path.join(home, '.agents/skills/agents-init/SKILL.md')));
-  assert.equal(packageVersion(path.join(installRoot, 'node_modules', '@lecuong', 'agent-skills')), '1.0.0');
+  assert.equal(packageVersion(installedRoot), '1.0.0');
+  assert.match(read(path.join(home, '.config/opencode/AGENTS.md')), new RegExp(`${MANAGED_MARKER}:start`));
+  const health = execFileSync(process.execPath, [cliPath, 'doctor', '--json'], { env, encoding: 'utf8' });
+  assert.equal(JSON.parse(health).errors.length, 0);
+  const removal = execFileSync(process.execPath, [cliPath, 'uninstall', '--json'], { env, encoding: 'utf8' });
+  assert.equal(JSON.parse(removal).errors.length, 0);
+  assert.equal(exists(path.join(home, '.agent-skills/state.json')), false);
+  assert.equal(exists(path.join(home, '.agents/skills/agents-init')), false);
 });

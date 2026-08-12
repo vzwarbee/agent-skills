@@ -1,24 +1,55 @@
 {
-  "name": "@lecuong/agent-skills",
+  "name": "@vzwarbee/agent-skills",
   "version": "1.0.0",
   "description": "Production-grade engineering skills and safe distribution tooling for coding agents.",
+  "author": {
+    "name": "vzwarbee",
+    "url": "https://github.com/vzwarbee"
+  },
+  "contributors": [
+    {
+      "name": "Addy Osmani",
+      "url": "https://github.com/addyosmani"
+    }
+  ],
   "license": "MIT",
+  "homepage": "https://github.com/vzwarbee/agent-skills#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/addyosmani/agent-skills.git"
+    "url": "git+https://github.com/vzwarbee/agent-skills.git"
   },
+  "bugs": {
+    "url": "https://github.com/vzwarbee/agent-skills/issues"
+  },
+  "keywords": [
+    "agent-skills",
+    "ai-agents",
+    "coding-agents",
+    "opencode",
+    "codex",
+    "claude-code",
+    "cursor",
+    "gemini-cli"
+  ],
+  "type": "commonjs",
+  "main": "src/index.js",
   "bin": {
     "agent-skills": "src/cli.js"
   },
   "files": [
     "src/",
     "skills/",
+    "templates/",
+    ".codex-plugin/",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test test/installer.test.js",
-    "pack:check": "npm pack --dry-run"
+    "validate:release": "npm test && node scripts/validate-skills.js && node scripts/run-evals.js --min-rank1 80 && node scripts/validate-reference-links.js && node scripts/validate-artifact-paths.js && node scripts/validate-commands.js && node scripts/validate-versions.js && npm pack --dry-run",
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "npm run validate:release"
   },
   "engines": {
     "node": ">=18"
