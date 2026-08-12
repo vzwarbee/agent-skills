@@ -1,7 +1,6 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 const test = require("node:test");
 
@@ -18,12 +17,8 @@ function readManifestVersion(manifestPath) {
   return manifest.version ?? manifest.plugins?.[0]?.version;
 }
 
-test("all plugin manifests use the latest release tag", () => {
-  const expectedVersion = execFileSync(
-    "git",
-    ["describe", "--tags", "--abbrev=0"],
-    { encoding: "utf8" },
-  ).trim();
+test("all plugin manifests match the npm package version", () => {
+  const expectedVersion = readManifestVersion("package.json");
 
   for (const manifestPath of manifestPaths) {
     assert.equal(

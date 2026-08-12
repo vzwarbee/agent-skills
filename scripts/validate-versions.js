@@ -2,7 +2,6 @@
 
 "use strict";
 
-const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
 
 const manifestPaths = [
@@ -18,11 +17,13 @@ function readManifestVersion(manifestPath) {
   return manifest.version ?? manifest.plugins?.[0]?.version;
 }
 
-const expectedVersion = execFileSync(
-  "git",
-  ["describe", "--tags", "--abbrev=0"],
-  { encoding: "utf8" },
-).trim();
+const expectedVersion = JSON.parse(
+  readFileSync("package.json", "utf8"),
+).version;
+
+if (!expectedVersion) {
+  throw new Error("package.json is missing version");
+}
 
 for (const manifestPath of manifestPaths) {
   const version = readManifestVersion(manifestPath);
@@ -33,4 +34,4 @@ for (const manifestPath of manifestPaths) {
   }
 }
 
-console.log(`All plugin manifests use version ${expectedVersion}.`);
+console.log(`All plugin manifests match package version ${expectedVersion}.`);

@@ -2,6 +2,16 @@
 
 All notable changes to the `@vzwarbee/agent-skills` public distribution are documented here.
 
+## [1.0.1] - 2026-08-12
+
+### Changed
+
+- Made `package.json` the single source of truth for release versions and added `npm run version:sync` to update all plugin manifests.
+
+### Fixed
+
+- Made manifest validation independent of local Git tags so the same release check works in CI and source checkouts.
+
 ## [1.0.0] - 2026-08-12
 
 ### Added
