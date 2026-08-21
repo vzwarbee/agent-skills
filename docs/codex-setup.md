@@ -5,15 +5,15 @@ This repository is also a [Codex plugin](https://developers.openai.com/codex/plu
 ## Install
 
 ```bash
-codex plugin marketplace add addyosmani/agent-skills
+codex plugin marketplace add https://github.com/vzwarbee/agent-skills.git
 codex plugin add agent-skills@agent-skills
 ```
 
 > Requires Codex CLI v0.122 or later. On older releases the command was `codex marketplace add`. See the [Codex CLI docs](https://developers.openai.com/codex/cli).
 
-The first command registers this repository as the `agent-skills` marketplace. The second command installs and enables the `agent-skills` plugin from that marketplace. Start a new Codex session after installation so the skills are discovered.
+The first command registers this repository's `.agents/plugins/marketplace.json`; the second installs the plugin declared there. Start a new Codex session after installation so the skills are discovered. This path requires a Codex build with plugin marketplace support.
 
-Local clones work too:
+Local clones of the maintained distribution work too:
 
 ```bash
 codex plugin marketplace add /path/to/your/clone

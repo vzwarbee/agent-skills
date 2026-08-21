@@ -1,21 +1,21 @@
 # Using agent-skills with Cursor
 
-How to wire [agent-skills](../README.md) into **Cursor** using current, supported project context — not legacy monolith files or Kaizen-specific layouts.
+How to wire [agent-skills](../README.md) into **Cursor** without presenting an undocumented native skill installer as an official Cursor feature.
 
 ---
 
 ## What Cursor supports today
 
-Cursor combines **rules** (short policies) and **skills** (full workflows):
+Cursor officially supports project rules and a root `AGENTS.md`. The maintained npm distribution also provides a package-managed skill adapter.
 
 | Layer | Path | Role |
 |-------|------|------|
 | **Project rules** | `.cursor/rules/*.mdc` | Always-on or file-scoped instructions (`alwaysApply`, `globs`) |
-| **Project skills** | `.cursor/skills/<skill-name>/SKILL.md` | Agent-discovered workflows; read when the task matches the skill `description` |
+| **Package-managed skills** | `.cursor/skills/<skill-name>/SKILL.md` | Adapter location managed by `@vzwarbee/agent-skills`; not claimed as Cursor's official installer |
 | **User rules** | Cursor Settings → Rules | Account-wide policies |
-| **User skills** (optional) | `~/.cursor/skills/` | Global skills available in every workspace |
+| **AGENTS.md** | `AGENTS.md` | Official plain-Markdown project instructions |
 
-Docs: [Rules](https://docs.cursor.com/context/rules) · [Skills](https://docs.cursor.com/context/skills) (URLs may redirect as Cursor updates docs).
+Docs: [Rules and AGENTS.md](https://docs.cursor.com/context/rules) · [Commands](https://docs.cursor.com/en/agent/chat/commands).
 
 ### Rules vs skills
 
@@ -49,31 +49,23 @@ your-project/
 ```
 
 **Source of truth for the agent:** `.cursor/skills/`.  
-Treat `agent-skills/skills/` (or a cloned [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)) as **upstream** — sync into `.cursor/skills/`, do not edit only upstream and expect Cursor to see it.
+Treat `agent-skills/skills/` (or a cloned [vzwarbee/agent-skills](https://github.com/vzwarbee/agent-skills)) as the maintained source — sync into `.cursor/skills/`, do not edit only the source clone and expect Cursor to see it.
 
 ---
 
 ## Setup (any repository)
 
-### 1. Install skills into `.cursor/skills/`
-
-**From a local clone of agent-skills** (at project root or elsewhere):
+### 1. Install the maintained adapter
 
 ```bash
-mkdir -p .cursor/skills
-rsync -a /path/to/agent-skills/skills/ .cursor/skills/
+npx @vzwarbee/agent-skills@latest install --agent cursor
 ```
 
-**First-time copy without overwriting your custom skills:**
+Use the package commands to verify or update only package-managed content:
 
 ```bash
-rsync -a --ignore-existing /path/to/agent-skills/skills/ .cursor/skills/
-```
-
-**After upstream updates:**
-
-```bash
-rsync -a /path/to/agent-skills/skills/ .cursor/skills/
+npx @vzwarbee/agent-skills@latest doctor
+npx @vzwarbee/agent-skills@latest update
 ```
 
 Each skill folder must contain `SKILL.md` with YAML frontmatter, at minimum:

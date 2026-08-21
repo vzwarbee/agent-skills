@@ -4,13 +4,13 @@ This guide explains how to use Agent Skills with OpenCode in a way that closely 
 
 ## Overview
 
-OpenCode supports custom `/commands`, but does not have a native plugin system or automatic skill routing like Claude Code.
+OpenCode has native on-demand Agent Skills discovery through its `skill` tool.
 
 Instead, we achieve parity through:
 
 - A strong system prompt (`AGENTS.md`)
 - The built-in `skill` tool
-- Consistent skill discovery from the `/skills` directory
+- Skill discovery from `.opencode/skills/`, `.agents/skills/`, or `.claude/skills/`
 
 This creates an **agent-driven workflow** where skills are selected and executed automatically.
 
@@ -26,18 +26,17 @@ This more closely matches how Claude Code behaves in practice, where skills are 
 
 ## Installation
 
-1. Clone the repository:
+1. Install the maintained pack into OpenCode's documented `.agents/skills/` compatibility path:
 
 ```bash
-git clone https://github.com/addyosmani/agent-skills.git
+npx @vzwarbee/agent-skills@latest install --agent opencode
 ```
 
-2. Open the project in OpenCode.
+2. Start or restart OpenCode.
 
-3. Ensure the following files are present in your workspace:
+3. Verify that the installed skills are available under the user-level `.agents/skills/` source and that the `skill` tool is enabled.
 
-- `AGENTS.md` (root)
-- `skills/` directory
+For a project-local manual installation, copy the skill directories into `<project>/.agents/skills/` or `<project>/.opencode/skills/`. A root-level `skills/` directory is not a documented OpenCode discovery source.
 
 No additional installation is required.
 
@@ -62,10 +61,10 @@ Add the skill under `skills/<name>/SKILL.md` with a precise positive trigger and
 
 ### 1. Skill Discovery
 
-All skills live in:
+Installed skills live in one of OpenCode's documented sources, for example:
 
 ```
-skills/<skill-name>/SKILL.md
+.agents/skills/<skill-name>/SKILL.md
 ```
 
 OpenCode agents are instructed (via `AGENTS.md`) to:

@@ -2,34 +2,35 @@
 
 ## Setup
 
-### Option 1: Install as Skills (Recommended)
+### Option 1: Install the maintained pack (Recommended)
 
 Gemini CLI has a native skills system that auto-discovers `SKILL.md` files in `.gemini/skills/` or `.agents/skills/` directories. Each skill activates on demand when it matches your task.
 
-**Install from the repo:**
+Gemini's native command installs one skill from a URL or path. Use the maintained package adapter to install the complete multi-skill distribution:
 
 ```bash
-gemini skills install https://github.com/addyosmani/agent-skills.git --path skills
+npx @vzwarbee/agent-skills@latest install --agent gemini
 ```
 
-**Or install from a local clone:**
+**Link one skill from a local clone for development:**
 
 ```bash
-git clone https://github.com/addyosmani/agent-skills.git
-gemini skills install /path/to/agent-skills/skills/
+git clone https://github.com/vzwarbee/agent-skills.git
+gemini skills link /path/to/agent-skills/skills/test-driven-development --scope user
 ```
 
-**Install for a specific workspace only:**
+**Link that skill to a specific workspace only:**
 
 ```bash
-gemini skills install /path/to/agent-skills/skills/ --scope workspace
+gemini skills link /path/to/agent-skills/skills/test-driven-development --scope workspace
 ```
 
 Skills installed at workspace scope go into `.gemini/skills/` (or `.agents/skills/`). User-level skills go into `~/.gemini/skills/`.
 
-Once installed, verify with:
+After installing or linking, refresh and verify inside Gemini CLI:
 
 ```
+/skills reload
 /skills list
 ```
 

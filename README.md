@@ -1,12 +1,108 @@
 # Agent Skills
 
-**Production-grade engineering skills for AI coding agents.**
+**Production-grade engineering workflows for AI coding agents.**
 
-Skills encode the workflows, quality gates, and best practices that senior engineers use when building software. These ones are packaged so AI agents follow them consistently across every phase of development.
+Agent Skills is a collection of Markdown workflows that helps coding agents plan, implement, test, review, and ship software with consistent engineering discipline. This repository is the `vzwarbee` maintained/custom distribution, built from [Addy Osmani's upstream Agent Skills](https://github.com/addyosmani/agent-skills).
 
-This is the `vzwarbee` maintained distribution, based on [Addy Osmani's upstream Agent Skills](https://github.com/addyosmani/agent-skills). Upstream authorship and attribution are preserved; this fork adds a public multi-agent installer and customized engineering, testing, browser, and mobile workflows.
+The upstream authorship and attribution are preserved. This distribution adds a public npm installer, adapters for selected agents, and customized workflows for full-stack engineering, UI planning, independent testing, browser acceptance, and mobile/Flutter work. Use this repository when you want the updated `vzwarbee` skill set; use the upstream repository when you specifically need the original upstream version.
 
-## Quick Install
+## Start here
+
+New to Agent Skills? Choose your coding agent below. Each option uses a documented discovery path or the package-managed installer; no undocumented agent command is assumed.
+
+<details>
+<summary><b>OpenCode</b></summary>
+
+OpenCode discovers project skills from `.opencode/skills/`, `.agents/skills/`, or `.claude/skills/`. Install the maintained pack into its documented `.agents/skills/` compatibility path:
+
+```bash
+npx @vzwarbee/agent-skills@latest install --agent opencode
+```
+
+For a project-local manual setup, copy each skill directory into `<project>/.agents/skills/`. OpenCode advertises matching skills through its native `skill` tool. The repository root `skills/` directory alone is not an OpenCode discovery path.
+
+See [docs/opencode-setup.md](docs/opencode-setup.md) for project and global setup.
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+Codex CLI v0.122+ can install this maintained distribution as a native plugin:
+
+```bash
+codex plugin marketplace add https://github.com/vzwarbee/agent-skills.git
+codex plugin add agent-skills@agent-skills
+```
+
+After installation, start a new Codex session and invoke a skill with `@`, for example `@spec-driven-development`. Codex uses the root `skills/` directory; Claude-specific slash commands are not copied into Codex.
+
+For a local clone:
+
+```bash
+git clone https://github.com/vzwarbee/agent-skills.git
+codex plugin marketplace add /path/to/agent-skills
+codex plugin add agent-skills@agent-skills
+```
+
+See [docs/codex-setup.md](docs/codex-setup.md).
+
+</details>
+
+<details>
+<summary><b>Claude Code</b></summary>
+
+Install the maintained repository as a Claude Code plugin:
+
+```text
+/plugin marketplace add https://github.com/vzwarbee/agent-skills.git
+/plugin install agent-skills@vzwarbee-agent-skills
+```
+
+After installation, use lifecycle commands such as `/spec`, `/plan`, `/build`, `/test`, `/review`, and `/ship`.
+
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
+
+Cursor's official portable instruction surface is `AGENTS.md`; project rules live in `.cursor/rules/`. Use the package-managed adapter for the maintained skill pack:
+
+```bash
+npx @vzwarbee/agent-skills@latest install --agent cursor
+```
+
+The package installs its adapter without claiming that `.cursor/skills/` is a documented Cursor-native installer. For a fully official manual fallback, place the routing instructions in the project-root `AGENTS.md` or create focused `.cursor/rules/*.mdc` files.
+
+See [docs/cursor-setup.md](docs/cursor-setup.md).
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+Gemini CLI officially installs one skill from a URL/path and supports user or workspace scope. For the complete maintained pack, use the package-managed adapter:
+
+```bash
+npx @vzwarbee/agent-skills@latest install --agent gemini
+```
+
+For local development of an individual skill, use Gemini's documented link command:
+
+```bash
+git clone https://github.com/vzwarbee/agent-skills.git
+gemini skills link ./agent-skills/skills/test-driven-development --scope user
+```
+
+Run `/skills reload`, then verify with `/skills list`. Use `/planning` rather than `/plan`, because `/plan` is reserved by Gemini CLI.
+
+See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
+
+</details>
+
+### Install or update every supported agent with the custom CLI
+
+Use this option when you want the package to detect and manage supported agents for you:
 
 ```bash
 npx @vzwarbee/agent-skills@latest install
@@ -15,9 +111,13 @@ npx @vzwarbee/agent-skills@latest doctor
 npx @vzwarbee/agent-skills@latest uninstall
 ```
 
-Normal public usage does not require a Git clone, `git pull`, or manual symlinks. The distribution provides shared skills, thin adapters for supported agents, safe managed instruction blocks, and idempotent install/update/doctor/uninstall commands.
+To select agents explicitly:
 
-Custom additions include the main engineering workflow, backend and UI planning, UI profile application, independent testing, token-efficient browser acceptance, mobile UI engineering and acceptance, and `agents-init`.
+```bash
+npx @vzwarbee/agent-skills@latest install --agent opencode,codex
+```
+
+The custom CLI manages only package-owned files and instruction blocks. It does not require manual symlinks, and `doctor` is read-only.
 
 <a href="https://trendshift.io/repositories/25200" target="_blank"><img src="https://trendshift.io/api/badge/repositories/25200" alt="addyosmani%2Fagent-skills | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
@@ -55,15 +155,15 @@ Skills also activate automatically based on what you're doing — designing an A
 
 ---
 
-## Upstream and native installation options
+## Upstream installation
 
-The following options document Addy's upstream and tool-native installation paths. For this maintained distribution, use the public npm commands above.
+The commands in this section install the original upstream repository, not this `vzwarbee` maintained distribution. Use them only when you intentionally want the upstream skill set.
 
 The open [skills CLI](https://github.com/vercel-labs/skills) installs upstream skills into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
 
 ```bash
-npx skills add addyosmani/agent-skills            # install all 33 skills
-npx skills add addyosmani/agent-skills --list     # browse before installing
+npx skills add addyosmani/agent-skills            # install upstream skills
+npx skills add addyosmani/agent-skills --list     # browse upstream skills
 ```
 
 Or grab individual skills:
@@ -143,19 +243,20 @@ agy plugin install ./agent-skills
 <details>
 <summary><b>Gemini CLI</b></summary>
 
-Install as native skills for auto-discovery, or add to `GEMINI.md` for persistent context. See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
-
-**Install from the repo:**
+Gemini's native CLI installs or links one skill at a time. For this upstream multi-skill repository, use a multi-agent skills installer rather than the unsupported `--path skills` option:
 
 ```bash
-gemini skills install https://github.com/addyosmani/agent-skills.git --path skills
+npx skills add addyosmani/agent-skills --agent gemini-cli
 ```
 
-**Install from a local clone:**
+For local development, link one skill explicitly, then reload discovery:
 
 ```bash
-gemini skills install ./agent-skills/skills/
+gemini skills link ./agent-skills/skills/test-driven-development --scope user
+# Run /skills reload inside Gemini CLI
 ```
+
+See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
 
 </details>
 

@@ -1,21 +1,21 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "addy-agent-skills",
+  "name": "vzwarbee-agent-skills",
   "description": "Production-grade engineering skills for AI coding agents — covering the full software development lifecycle from spec to ship.",
   "owner": {
-    "name": "Addy Osmani",
-    "url": "https://github.com/addyosmani"
+    "name": "vzwarbee",
+    "url": "https://github.com/vzwarbee"
   },
   "plugins": [
     {
       "name": "agent-skills",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "source": {
         "source": "github",
-        "repo": "addyosmani/agent-skills"
+        "repo": "vzwarbee/agent-skills"
       },
       "description": "Production-grade engineering skills covering every phase of software development: spec, plan, build, verify, review, and ship.",
-      "homepage": "https://github.com/addyosmani/agent-skills",
+      "homepage": "https://github.com/vzwarbee/agent-skills",
       "license": "MIT",
       "keywords": [
         "skills",
