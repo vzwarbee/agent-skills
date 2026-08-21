@@ -29,7 +29,7 @@ This more closely matches how Claude Code behaves in practice, where skills are 
 1. Install the maintained pack into OpenCode's documented `.agents/skills/` compatibility path:
 
 ```bash
-npx @vzwarbee/agent-skills@latest install --agent opencode
+npx @vzwarbee/agent-skills@latest --agent opencode
 ```
 
 2. Start or restart OpenCode.

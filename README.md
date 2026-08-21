@@ -10,13 +10,27 @@ The upstream authorship and attribution are preserved. This distribution adds a 
 
 New to Agent Skills? Choose your coding agent below. Each option uses a documented discovery path or the package-managed installer; no undocumented agent command is assumed.
 
+### Fastest: install in the current project
+
+Open a terminal in your project and run:
+
+```bash
+npx @vzwarbee/agent-skills@latest
+```
+
+The shorthand installs into the current project, auto-detects supported agents, and stores project state in `.agent-skills/state.json`. Select agents explicitly when needed:
+
+```bash
+npx @vzwarbee/agent-skills@latest --agent codex,gemini
+```
+
 <details>
 <summary><b>OpenCode</b></summary>
 
 OpenCode discovers project skills from `.opencode/skills/`, `.agents/skills/`, or `.claude/skills/`. Install the maintained pack into its documented `.agents/skills/` compatibility path:
 
 ```bash
-npx @vzwarbee/agent-skills@latest install --agent opencode
+npx @vzwarbee/agent-skills@latest --agent opencode
 ```
 
 For a project-local manual setup, copy each skill directory into `<project>/.agents/skills/`. OpenCode advertises matching skills through its native `skill` tool. The repository root `skills/` directory alone is not an OpenCode discovery path.
@@ -69,7 +83,7 @@ After installation, use lifecycle commands such as `/spec`, `/plan`, `/build`, `
 Cursor's official portable instruction surface is `AGENTS.md`; project rules live in `.cursor/rules/`. Use the package-managed adapter for the maintained skill pack:
 
 ```bash
-npx @vzwarbee/agent-skills@latest install --agent cursor
+npx @vzwarbee/agent-skills@latest --agent cursor
 ```
 
 The package installs its adapter without claiming that `.cursor/skills/` is a documented Cursor-native installer. For a fully official manual fallback, place the routing instructions in the project-root `AGENTS.md` or create focused `.cursor/rules/*.mdc` files.
@@ -84,7 +98,7 @@ See [docs/cursor-setup.md](docs/cursor-setup.md).
 Gemini CLI officially installs one skill from a URL/path and supports user or workspace scope. For the complete maintained pack, use the package-managed adapter:
 
 ```bash
-npx @vzwarbee/agent-skills@latest install --agent gemini
+npx @vzwarbee/agent-skills@latest --agent gemini
 ```
 
 For local development of an individual skill, use Gemini's documented link command:
@@ -100,24 +114,28 @@ See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
 
 </details>
 
-### Install or update every supported agent with the custom CLI
+### Global installation
 
-Use this option when you want the package to detect and manage supported agents for you:
+Explicit `install` without `--scope` keeps the v1-compatible global behavior:
 
 ```bash
 npx @vzwarbee/agent-skills@latest install
-npx @vzwarbee/agent-skills@latest update
-npx @vzwarbee/agent-skills@latest doctor
-npx @vzwarbee/agent-skills@latest uninstall
+npx @vzwarbee/agent-skills@latest install --scope global --agent opencode,codex
 ```
 
-To select agents explicitly:
+Manage project and global installations independently:
 
 ```bash
-npx @vzwarbee/agent-skills@latest install --agent opencode,codex
+npx @vzwarbee/agent-skills@latest update --scope project
+npx @vzwarbee/agent-skills@latest doctor --scope project
+npx @vzwarbee/agent-skills@latest uninstall --scope project
+
+npx @vzwarbee/agent-skills@latest update --scope global
+npx @vzwarbee/agent-skills@latest doctor --scope global
+npx @vzwarbee/agent-skills@latest uninstall --scope global
 ```
 
-The custom CLI manages only package-owned files and instruction blocks. It does not require manual symlinks, and `doctor` is read-only.
+Use `--project-dir <path>` with project scope for a different workspace or monorepo package. The custom CLI manages only package-owned files and instruction blocks, and `doctor` is read-only.
 
 <a href="https://trendshift.io/repositories/25200" target="_blank"><img src="https://trendshift.io/api/badge/repositories/25200" alt="addyosmani%2Fagent-skills | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 

@@ -58,14 +58,14 @@ Treat `agent-skills/skills/` (or a cloned [vzwarbee/agent-skills](https://github
 ### 1. Install the maintained adapter
 
 ```bash
-npx @vzwarbee/agent-skills@latest install --agent cursor
+npx @vzwarbee/agent-skills@latest --agent cursor
 ```
 
 Use the package commands to verify or update only package-managed content:
 
 ```bash
-npx @vzwarbee/agent-skills@latest doctor
-npx @vzwarbee/agent-skills@latest update
+npx @vzwarbee/agent-skills@latest doctor --scope project
+npx @vzwarbee/agent-skills@latest update --scope project
 ```
 
 Each skill folder must contain `SKILL.md` with YAML frontmatter, at minimum:

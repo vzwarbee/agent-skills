@@ -17,7 +17,7 @@ function hasExecutable(command, env) {
   return false;
 }
 
-function createAdapter({ name, skillsPath, globalInstructionsPath, commandPath, commandFormat, skillsRelativePath, evidence, executable }) {
+function createAdapter({ name, skillsPath, globalInstructionsPath, commandPath, commandFormat, skillsRelativePath, projectSkillsPath, projectInstructionsPath, projectCommandPath, evidence, executable }) {
   return {
     name,
     skillsPath,
@@ -25,6 +25,9 @@ function createAdapter({ name, skillsPath, globalInstructionsPath, commandPath, 
     commandPath,
     commandFormat,
     skillsRelativePath,
+    projectSkillsPath,
+    projectInstructionsPath,
+    projectCommandPath,
     detect(env) {
       const userHome = home(env);
       return evidence.some(relative => pathExists(path.join(userHome, relative))) || (executable ? hasExecutable(executable, env) : false);
@@ -33,11 +36,11 @@ function createAdapter({ name, skillsPath, globalInstructionsPath, commandPath, 
 }
 
 const ADAPTERS = {
-  opencode: createAdapter({ name: 'opencode', skillsPath: '.agents/skills', globalInstructionsPath: '.config/opencode/AGENTS.md', commandPath: '.config/opencode/commands/agents-init.md', skillsRelativePath: '~/.agents/skills', evidence: ['.agents', '.config/opencode'], executable: 'opencode' }),
-  codex: createAdapter({ name: 'codex', skillsPath: '.codex/skills', globalInstructionsPath: '.codex/AGENTS.md', commandPath: null, commandFormat: null, skillsRelativePath: '~/.codex/skills', evidence: ['.codex'], executable: 'codex' }),
-  claude: createAdapter({ name: 'claude', skillsPath: '.claude/skills', globalInstructionsPath: '.claude/CLAUDE.md', commandPath: '.claude/commands/agents-init.md', skillsRelativePath: '~/.claude/skills', evidence: ['.claude'], executable: 'claude' }),
-  cursor: createAdapter({ name: 'cursor', skillsPath: '.cursor/skills', globalInstructionsPath: null, commandPath: null, commandFormat: null, skillsRelativePath: '~/.cursor/skills', evidence: ['.cursor'], executable: 'cursor' }),
-  gemini: createAdapter({ name: 'gemini', skillsPath: '.gemini/skills', globalInstructionsPath: '.gemini/GEMINI.md', commandPath: '.gemini/commands/agents-init.toml', commandFormat: 'toml', skillsRelativePath: '~/.gemini/skills', evidence: ['.gemini'], executable: 'gemini' }),
+  opencode: createAdapter({ name: 'opencode', skillsPath: '.agents/skills', globalInstructionsPath: '.config/opencode/AGENTS.md', commandPath: '.config/opencode/commands/agents-init.md', skillsRelativePath: '~/.agents/skills', projectSkillsPath: '.agents/skills', projectInstructionsPath: 'AGENTS.md', projectCommandPath: '.opencode/commands/agents-init.md', evidence: ['.agents', '.config/opencode'], executable: 'opencode' }),
+  codex: createAdapter({ name: 'codex', skillsPath: '.codex/skills', globalInstructionsPath: '.codex/AGENTS.md', commandPath: null, commandFormat: null, skillsRelativePath: '~/.codex/skills', projectSkillsPath: '.agents/skills', projectInstructionsPath: 'AGENTS.md', projectCommandPath: null, evidence: ['.codex'], executable: 'codex' }),
+  claude: createAdapter({ name: 'claude', skillsPath: '.claude/skills', globalInstructionsPath: '.claude/CLAUDE.md', commandPath: '.claude/commands/agents-init.md', skillsRelativePath: '~/.claude/skills', projectSkillsPath: '.claude/skills', projectInstructionsPath: 'CLAUDE.md', projectCommandPath: '.claude/commands/agents-init.md', evidence: ['.claude'], executable: 'claude' }),
+  cursor: createAdapter({ name: 'cursor', skillsPath: '.cursor/skills', globalInstructionsPath: null, commandPath: null, commandFormat: null, skillsRelativePath: '~/.cursor/skills', projectSkillsPath: '.cursor/skills', projectInstructionsPath: null, projectCommandPath: null, evidence: ['.cursor'], executable: 'cursor' }),
+  gemini: createAdapter({ name: 'gemini', skillsPath: '.gemini/skills', globalInstructionsPath: '.gemini/GEMINI.md', commandPath: '.gemini/commands/agents-init.toml', commandFormat: 'toml', skillsRelativePath: '~/.gemini/skills', projectSkillsPath: '.gemini/skills', projectInstructionsPath: 'GEMINI.md', projectCommandPath: '.gemini/commands/agents-init.toml', evidence: ['.gemini'], executable: 'gemini' }),
 };
 
 function getAdapter(name) {

@@ -9,7 +9,7 @@ const test = require("node:test");
 
 const ROOT = path.resolve(__dirname, "..");
 const { install, doctor, uninstall, packageVersion } = require("../src");
-const { usage, formatReport } = require("../src/cli");
+const { usage, formatReport, parseArgs } = require("../src/cli");
 const PACKAGE_METADATA = JSON.parse(read(path.join(ROOT, "package.json")));
 
 const PACKAGE_NAME = "@vzwarbee/agent-skills";
@@ -237,6 +237,70 @@ test("CLI help shows the public npx contract", () => {
     );
   }
   assert.doesNotMatch(help, /@lecuong|lecuong-agent-skills/);
+});
+
+test("CLI shorthand defaults to a project install while explicit install remains global", () => {
+  assert.deepEqual(parseArgs([]), {
+    json: false,
+    agent: null,
+    command: "install",
+    scope: "project",
+    projectDir: null,
+  });
+  assert.equal(parseArgs(["install"]).scope, "global");
+  assert.equal(parseArgs(["install", "--scope", "project"]).scope, "project");
+  assert.equal(parseArgs(["--agent", "codex"]).scope, "project");
+  assert.throws(() => parseArgs(["install", "--scope", "invalid"]), /scope/i);
+  assert.throws(() => parseArgs(["install", "--scope", "global", "--project-dir", "."]), /project-dir/i);
+});
+
+test("project scope installs, checks, updates, and uninstalls only inside the selected project", () => {
+  const { home, env } = makeEnvironment();
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-project-"));
+  const report = install({ root: ROOT, env, selected: ["opencode"], scope: "project", projectDir: project });
+  assert.equal(report.errors.length, 0);
+  assert.equal(report.scope, "project");
+  assert.ok(exists(path.join(project, ".agents/skills/using-agent-skills/SKILL.md")));
+  assert.ok(exists(path.join(project, ".agent-skills/state.json")));
+  const state = JSON.parse(read(path.join(project, ".agent-skills/state.json")));
+  assert.equal(state.scope, "project");
+  assert.equal(state.projectDir, project);
+  assert.equal(exists(path.join(home, ".agents/skills")), false);
+  assert.equal(doctor({ root: ROOT, env, scope: "project", projectDir: project }).errors.length, 0);
+  assert.equal(install({ root: ROOT, env, mode: "update", scope: "project", projectDir: project }).errors.length, 0);
+  assert.equal(uninstall({ env, scope: "project", projectDir: project }).errors.length, 0);
+  assert.equal(exists(path.join(project, ".agent-skills/state.json")), false);
+  assert.equal(exists(path.join(project, ".agents/skills/using-agent-skills")), false);
+});
+
+test("all adapters keep project installation files out of the user home", () => {
+  const { home, env } = makeEnvironment();
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-project-"));
+  const selected = ["opencode", "codex", "claude", "cursor", "gemini"];
+  const report = install({ root: ROOT, env, selected, scope: "project", projectDir: project });
+  assert.equal(report.errors.length, 0);
+  for (const relative of [
+    ".agents/skills/using-agent-skills/SKILL.md",
+    ".claude/skills/using-agent-skills/SKILL.md",
+    ".cursor/skills/using-agent-skills/SKILL.md",
+    ".gemini/skills/using-agent-skills/SKILL.md",
+    ".opencode/commands/agents-init.md",
+    ".claude/commands/agents-init.md",
+    ".gemini/commands/agents-init.toml",
+  ]) assert.ok(exists(path.join(project, relative)), `${relative} missing`);
+  assert.equal(exists(path.join(home, ".agents/skills")), false);
+  assert.equal(exists(path.join(home, ".claude/skills")), false);
+  assert.equal(exists(path.join(home, ".gemini/skills")), false);
+});
+
+test("project and global installation state remain isolated", () => {
+  const { home, env } = makeEnvironment();
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-project-"));
+  install({ root: ROOT, env, selected: ["codex"], scope: "global" });
+  install({ root: ROOT, env, selected: ["opencode"], scope: "project", projectDir: project });
+  uninstall({ env, scope: "project", projectDir: project });
+  assert.ok(exists(path.join(home, ".codex/skills/using-agent-skills/SKILL.md")));
+  assert.ok(exists(path.join(home, ".agent-skills/state.json")));
 });
 
 test("CLI report marks array-valued skill install and uninstall results as successful", () => {

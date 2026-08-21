@@ -30,6 +30,32 @@ function stateDirectory(env = process.env) {
   return env.AGENT_SKILLS_STATE_DIR || path.join(homeDirectory(env), '.agent-skills');
 }
 
+function installationContext({ scope = 'global', projectDir = null, env = process.env } = {}) {
+  if (!['global', 'project'].includes(scope)) throw new Error(`Unsupported scope: ${scope}. Use project or global.`);
+  if (scope === 'global') {
+    if (projectDir) throw new Error('--project-dir requires --scope project.');
+    return { scope, baseDir: homeDirectory(env), stateDir: stateDirectory(env), projectDir: null };
+  }
+  const resolved = path.resolve(projectDir || process.cwd());
+  let stat;
+  try { stat = fs.statSync(resolved); } catch (_) { throw new Error(`Project directory does not exist: ${resolved}`); }
+  if (!stat.isDirectory()) throw new Error(`Project path is not a directory: ${resolved}`);
+  return { scope, baseDir: resolved, stateDir: path.join(resolved, '.agent-skills'), projectDir: resolved };
+}
+
+function adapterPaths(adapter, context) {
+  const project = context.scope === 'project';
+  const skillsRelative = project ? adapter.projectSkillsPath : adapter.skillsPath;
+  const commandRelative = project ? adapter.projectCommandPath : adapter.commandPath;
+  const instructionsRelative = project ? adapter.projectInstructionsPath : adapter.globalInstructionsPath;
+  return {
+    skills: path.join(context.baseDir, skillsRelative),
+    command: commandRelative ? path.join(context.baseDir, commandRelative) : null,
+    instructions: instructionsRelative ? path.join(context.baseDir, instructionsRelative) : null,
+    skillsReference: project ? skillsRelative : adapter.skillsRelativePath,
+  };
+}
+
 function absoluteUserPath(relativePath, env) {
   return path.join(homeDirectory(env), relativePath);
 }
@@ -146,42 +172,39 @@ function managedInstructions(adapter, version) {
   ].join('\n');
 }
 
-function commandContent(adapter, version) {
+function commandContent(adapter, version, skillsReference = adapter.skillsRelativePath) {
   if (adapter.commandFormat === 'toml') {
-    return `# ${COMMAND_MARKER}\ndescription = "Initialize Agent Skills context"\nprompt = """Read and follow the installed agents-init skill from ${adapter.skillsRelativePath}/agents-init/SKILL.md. Keep this command as a thin adapter; do not duplicate the workflow."""\n`;
+    return `# ${COMMAND_MARKER}\ndescription = "Initialize Agent Skills context"\nprompt = """Read and follow the installed agents-init skill from ${skillsReference}/agents-init/SKILL.md. Keep this command as a thin adapter; do not duplicate the workflow."""\n`;
   }
-  return `<!-- ${COMMAND_MARKER} -->\n---\ndescription: Initialize Agent Skills context\n---\n\nRead and follow the installed \`agents-init\` skill at ${adapter.skillsRelativePath}/agents-init/SKILL.md. Keep this command as a thin adapter; do not duplicate the workflow.\n`;
+  return `<!-- ${COMMAND_MARKER} -->\n---\ndescription: Initialize Agent Skills context\n---\n\nRead and follow the installed \`agents-init\` skill at ${skillsReference}/agents-init/SKILL.md. Keep this command as a thin adapter; do not duplicate the workflow.\n`;
 }
 
 function fileContainsMarker(filePath, marker = COMMAND_MARKER) {
   return pathExists(filePath) && fs.readFileSync(filePath, 'utf8').includes(marker);
 }
 
-function syncCommand({ adapter, env, version, mode, previouslyManaged }) {
-  if (!adapter.commandPath) return { managed: false, skipped: false };
-  const destination = absoluteUserPath(adapter.commandPath, env);
+function syncCommand({ adapter, destination, skillsReference, version, mode, previouslyManaged }) {
+  if (!destination) return { managed: false, skipped: false };
   const shouldManage = mode === 'install' ? !pathExists(destination) || previouslyManaged : previouslyManaged;
   if (!shouldManage && pathExists(destination)) return { managed: false, skipped: true, path: destination };
   if (pathExists(destination) && !fileContainsMarker(destination)) {
     return { managed: false, skipped: true, conflict: true, path: destination };
   }
   ensureDirectory(path.dirname(destination));
-  writeTextAtomic(destination, commandContent(adapter, version));
+  writeTextAtomic(destination, commandContent(adapter, version, skillsReference));
   return { managed: true, skipped: false, path: destination };
 }
 
-function removeCommand({ adapter, env, previouslyManaged }) {
-  if (!adapter.commandPath || !previouslyManaged) return { removed: false };
-  const destination = absoluteUserPath(adapter.commandPath, env);
+function removeCommand({ destination, previouslyManaged }) {
+  if (!destination || !previouslyManaged) return { removed: false };
   if (!pathExists(destination)) return { removed: false, path: destination };
   if (!fileContainsMarker(destination)) return { removed: false, warning: `Command adapter was changed or is not package-owned: ${destination}` };
   safeRemove(destination, path.dirname(destination));
   return { removed: true, path: destination };
 }
 
-function syncGlobalInstructions({ adapter, env, version, mode, previouslyManaged }) {
-  if (!adapter.globalInstructionsPath) return { managed: false, skipped: false };
-  const destination = absoluteUserPath(adapter.globalInstructionsPath, env);
+function syncGlobalInstructions({ adapter, destination, version, mode, previouslyManaged }) {
+  if (!destination) return { managed: false, skipped: false };
   const exists = pathExists(destination);
   if (mode === 'update' && !previouslyManaged) return { managed: false, skipped: true, path: destination };
   const current = exists ? fs.readFileSync(destination, 'utf8') : '';
@@ -196,9 +219,8 @@ function syncGlobalInstructions({ adapter, env, version, mode, previouslyManaged
   return { managed: true, created: !exists, skipped: false, path: destination };
 }
 
-function removeGlobalInstructions({ adapter, env, previouslyManaged, created }) {
-  if (!adapter.globalInstructionsPath || !previouslyManaged) return { removed: false };
-  const destination = absoluteUserPath(adapter.globalInstructionsPath, env);
+function removeGlobalInstructions({ destination, previouslyManaged, created }) {
+  if (!destination || !previouslyManaged) return { removed: false };
   if (!pathExists(destination)) return { removed: false, path: destination };
   const current = fs.readFileSync(destination, 'utf8');
   try {
@@ -214,12 +236,12 @@ function removeGlobalInstructions({ adapter, env, previouslyManaged, created }) 
   }
 }
 
-function baseAgentState(adapter, env) {
+function baseAgentState(paths) {
   return {
     enabled: true,
-    skills: { path: absoluteUserPath(adapter.skillsPath, env), names: [] },
-    command: adapter.commandPath ? { path: absoluteUserPath(adapter.commandPath, env), managed: false } : null,
-    globalInstructions: adapter.globalInstructionsPath ? { path: absoluteUserPath(adapter.globalInstructionsPath, env), managed: false } : null,
+    skills: { path: paths.skills, names: [] },
+    command: paths.command ? { path: paths.command, managed: false } : null,
+    globalInstructions: paths.instructions ? { path: paths.instructions, managed: false } : null,
   };
 }
 
@@ -235,9 +257,10 @@ function detectAgents(env = process.env) {
   return Object.values(ADAPTERS).filter(adapter => adapter.detect(env)).map(adapter => adapter.name);
 }
 
-function install({ root = packageRoot(), env = process.env, selected = null, mode = 'install' }) {
+function install({ root = packageRoot(), env = process.env, selected = null, mode = 'install', scope = 'global', projectDir = null } = {}) {
   const version = packageVersion(root);
-  const existingState = readState(stateDirectory(env));
+  const context = installationContext({ scope, projectDir, env });
+  const existingState = readState(context.stateDir);
   if (mode === 'update' && !existingState) {
     return {
       command: mode,
@@ -245,9 +268,9 @@ function install({ root = packageRoot(), env = process.env, selected = null, mod
       detectedAgents: detectAgents(env),
       selectedAgents: [],
       agents: [],
-      errors: [`No installation state found at ${statePath(stateDirectory(env))}. Run install first.`],
+      errors: [`No installation state found at ${statePath(context.stateDir)}. Run install first.`],
       warnings: [],
-      statePath: statePath(stateDirectory(env)),
+      statePath: statePath(context.stateDir),
     };
   }
   const names = mode === 'update'
@@ -260,14 +283,15 @@ function install({ root = packageRoot(), env = process.env, selected = null, mod
     installedAt: new Date().toISOString(),
     agents: {},
   };
-  const report = { command: mode, version, detectedAgents: detectAgents(env), selectedAgents: names, agents: [], errors: [], warnings: [] };
+  const report = { command: mode, scope, projectDir: context.projectDir, version, detectedAgents: detectAgents(env), selectedAgents: names, agents: [], errors: [], warnings: [] };
   for (const name of names) {
     const adapter = getAdapter(name);
+    const paths = adapterPaths(adapter, context);
     const previous = state.agents[name];
     const agentReport = { name, components: {} };
     const skills = syncSkills({
       root,
-      skillsPath: absoluteUserPath(adapter.skillsPath, env),
+      skillsPath: paths.skills,
       version,
       mode,
       previousNames: previous?.skills?.names || [],
@@ -275,19 +299,19 @@ function install({ root = packageRoot(), env = process.env, selected = null, mod
     agentReport.components.skills = skills;
     report.warnings.push(...skills.skipped.map(skill => `${name}: existing skill preserved: ${skill}`));
     report.errors.push(...skills.errors.map(error => `${name}: ${error}`));
-    const command = syncCommand({ adapter, env, version, mode, previouslyManaged: previous?.command?.managed === true });
+    const command = syncCommand({ adapter, destination: paths.command, skillsReference: paths.skillsReference, version, mode, previouslyManaged: previous?.command?.managed === true });
     agentReport.components.command = command;
     if (command.conflict) report.warnings.push(`${name}: existing command preserved: ${command.path}`);
-    const global = syncGlobalInstructions({ adapter, env, version, mode, previouslyManaged: previous?.globalInstructions?.managed === true || mode === 'install' });
+    const global = syncGlobalInstructions({ adapter, destination: paths.instructions, version, mode, previouslyManaged: previous?.globalInstructions?.managed === true || mode === 'install' });
     agentReport.components.globalInstructions = global;
     if (global.error) report.errors.push(`${name}: ${global.error}`);
     state.agents[name] = {
-      ...(previous || baseAgentState(adapter, env)),
+      ...(previous || baseAgentState(paths)),
       enabled: true,
-      skills: { path: absoluteUserPath(adapter.skillsPath, env), names: skills.managed },
-      command: adapter.commandPath ? { path: absoluteUserPath(adapter.commandPath, env), managed: command.managed || previous?.command?.managed === true } : null,
-      globalInstructions: adapter.globalInstructionsPath ? {
-        path: absoluteUserPath(adapter.globalInstructionsPath, env),
+      skills: { path: paths.skills, names: skills.managed },
+      command: paths.command ? { path: paths.command, managed: command.managed || previous?.command?.managed === true } : null,
+      globalInstructions: paths.instructions ? {
+        path: paths.instructions,
         managed: global.managed || previous?.globalInstructions?.managed === true,
         created: global.created || previous?.globalInstructions?.created === true,
       } : null,
@@ -299,15 +323,18 @@ function install({ root = packageRoot(), env = process.env, selected = null, mod
   state.updatedAt = new Date().toISOString();
   state.schemaVersion = STATE_SCHEMA_VERSION;
   state.packageName = PACKAGE_NAME;
-  writeState(stateDirectory(env), state);
-  report.statePath = statePath(stateDirectory(env));
+  state.scope = scope;
+  state.projectDir = context.projectDir;
+  writeState(context.stateDir, state);
+  report.statePath = statePath(context.stateDir);
   return report;
 }
 
-function doctor({ root = packageRoot(), env = process.env } = {}) {
+function doctor({ root = packageRoot(), env = process.env, scope = 'global', projectDir = null } = {}) {
   const version = packageVersion(root);
-  const stored = readState(stateDirectory(env));
-  const report = { command: 'doctor', version, statePath: statePath(stateDirectory(env)), agents: [], errors: [], warnings: [] };
+  const context = installationContext({ scope, projectDir, env });
+  const stored = readState(context.stateDir);
+  const report = { command: 'doctor', scope, projectDir: context.projectDir, version, statePath: statePath(context.stateDir), agents: [], errors: [], warnings: [] };
   if (!stored) {
     report.errors.push(`No installation state found at ${report.statePath}`);
     return report;
@@ -320,7 +347,7 @@ function doctor({ root = packageRoot(), env = process.env } = {}) {
   for (const [name, agentState] of Object.entries(stored.agents || {})) {
     const adapter = getAdapter(name);
     const result = { name, components: {} };
-    const skillsPath = agentState.skills?.path || absoluteUserPath(adapter.skillsPath, env);
+    const skillsPath = agentState.skills?.path || adapterPaths(adapter, context).skills;
     let manifest;
     try { manifest = installedManifest(skillsPath); } catch (error) { report.errors.push(`${name}: ${error.message}`); manifest = { names: [] }; }
     const missingSkills = (agentState.skills?.names || []).filter(skill => !pathExists(path.join(skillsPath, skill, 'SKILL.md')) || !manifest.names.includes(skill));
@@ -346,9 +373,10 @@ function doctor({ root = packageRoot(), env = process.env } = {}) {
   return report;
 }
 
-function uninstall({ env = process.env } = {}) {
-  const stored = readState(stateDirectory(env));
-  const report = { command: 'uninstall', agents: [], errors: [], warnings: [], statePath: statePath(stateDirectory(env)) };
+function uninstall({ env = process.env, scope = 'global', projectDir = null } = {}) {
+  const context = installationContext({ scope, projectDir, env });
+  const stored = readState(context.stateDir);
+  const report = { command: 'uninstall', scope, projectDir: context.projectDir, agents: [], errors: [], warnings: [], statePath: statePath(context.stateDir) };
   if (!stored) {
     report.warnings.push(`No installation state found at ${report.statePath}`);
     return report;
@@ -358,12 +386,11 @@ function uninstall({ env = process.env } = {}) {
     const agentReport = { name, components: {} };
     try {
       agentReport.components.skills = removeManagedSkills({ skillsPath: agentState.skills.path, names: agentState.skills.names || [] });
-      const command = removeCommand({ adapter, env, previouslyManaged: agentState.command?.managed === true });
+      const command = removeCommand({ destination: agentState.command?.path, previouslyManaged: agentState.command?.managed === true });
       agentReport.components.command = command;
       if (command.warning) report.warnings.push(`${name}: ${command.warning}`);
       const global = removeGlobalInstructions({
-        adapter,
-        env,
+        destination: agentState.globalInstructions?.path,
         previouslyManaged: agentState.globalInstructions?.managed === true,
         created: agentState.globalInstructions?.created === true,
       });
@@ -374,7 +401,7 @@ function uninstall({ env = process.env } = {}) {
     }
     report.agents.push(agentReport);
   }
-  if (!report.errors.length) safeRemove(statePath(stateDirectory(env)), stateDirectory(env));
+  if (!report.errors.length) safeRemove(statePath(context.stateDir), context.stateDir);
   return report;
 }
 
@@ -384,6 +411,7 @@ module.exports = {
   packageRoot,
   packageVersion,
   stateDirectory,
+  installationContext,
   install,
   doctor,
   uninstall,
