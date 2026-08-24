@@ -11,7 +11,7 @@ Cursor officially supports project rules and a root `AGENTS.md`. The maintained 
 | Layer | Path | Role |
 |-------|------|------|
 | **Project rules** | `.cursor/rules/*.mdc` | Always-on or file-scoped instructions (`alwaysApply`, `globs`) |
-| **Package-managed skills** | `.cursor/skills/<skill-name>/SKILL.md` | Adapter location managed by `@vzwarbee/agent-skills`; not claimed as Cursor's official installer |
+| **Package-managed skills** | `.cursor/skills/<skill-name>/SKILL.md` | Adapter location managed by `fb-agent-skills`; not claimed as Cursor's official installer |
 | **User rules** | Cursor Settings → Rules | Account-wide policies |
 | **AGENTS.md** | `AGENTS.md` | Official plain-Markdown project instructions |
 
@@ -58,14 +58,14 @@ Treat `agent-skills/skills/` (or a cloned [vzwarbee/agent-skills](https://github
 ### 1. Install the maintained adapter
 
 ```bash
-npx @vzwarbee/agent-skills@latest --agent cursor
+npx fb-agent-skills@latest --agent cursor
 ```
 
 Use the package commands to verify or update only package-managed content:
 
 ```bash
-npx @vzwarbee/agent-skills@latest doctor --scope project
-npx @vzwarbee/agent-skills@latest update --scope project
+npx fb-agent-skills@latest doctor --scope project
+npx fb-agent-skills@latest update --scope project
 ```
 
 Each skill folder must contain `SKILL.md` with YAML frontmatter, at minimum:

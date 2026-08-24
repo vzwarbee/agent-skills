@@ -116,7 +116,7 @@ After required product/UI decisions are resolved:
 
 ### 7. Persist durable decisions
 
-First use the project's existing ADR or decision convention. If none exists, use `.project/decisions.md` or `docs/architecture-decisions.md` and follow [`project-decisions-format`](../../references/project-decisions-format.md).
+First use the project's existing ADR or decision convention. If none exists, use `.project/decisions.md` or `docs/architecture-decisions.md` and follow [`project-decisions-format`](references/project-decisions-format.md).
 
 Persist only durable business rules and architectural decisions: permissions, deletion/lifecycle semantics, authentication strategy, publication workflow, storage strategy, or other decisions future work must reuse. Do not record transient implementation notes, temporary debugging details, or unresolved questions as decisions.
 

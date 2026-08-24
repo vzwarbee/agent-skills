@@ -4,7 +4,7 @@
 const { install, doctor, uninstall, parseAgents } = require('./index');
 
 function usage() {
-  return `Agent Skills distribution CLI\n\nUsage: agent-skills [install|update|doctor|uninstall] [--agent <name,...>] [--scope <project|global>] [--project-dir <path>] [--json]\n\nQuick project install:\n  npx @vzwarbee/agent-skills@latest\n  npx @vzwarbee/agent-skills@latest --agent codex,gemini\n\nPublic commands:\n  npx @vzwarbee/agent-skills@latest install\n  npx @vzwarbee/agent-skills@latest update --scope project\n  npx @vzwarbee/agent-skills@latest doctor --scope project\n  npx @vzwarbee/agent-skills@latest uninstall --scope project\n\nCompatibility: explicit install without --scope remains global in v1.\nSupported agents: opencode, codex, claude, cursor, gemini\n`;
+  return `Fullstack Agent Skills distribution CLI\n\nUsage: fb-agent-skills [install|update|doctor|uninstall] [--agent <name,...>] [--scope <project|global>] [--project-dir <path>] [--json]\n\nQuick project install:\n  npx fb-agent-skills@latest\n  npx fb-agent-skills@latest --agent codex,gemini\n\nPublic commands:\n  npx fb-agent-skills@latest install\n  npx fb-agent-skills@latest update --scope project\n  npx fb-agent-skills@latest doctor --scope project\n  npx fb-agent-skills@latest uninstall --scope project\n\nCompatibility: explicit install without --scope remains global in v1.\nSupported agents: opencode, codex, claude, cursor, gemini\n`;
 }
 
 function parseArgs(argv) {
@@ -39,7 +39,7 @@ function parseArgs(argv) {
 }
 
 function formatReport(report) {
-  const lines = [`Agent Skills ${report.command}`];
+  const lines = [`Fullstack Agent Skills ${report.command}`];
   if (report.version) lines.push(`Version: ${report.version}`);
   for (const agent of report.agents || []) {
     lines.push(`\n${agent.name}`);

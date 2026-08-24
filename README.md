@@ -1,8 +1,8 @@
-# Agent Skills
+# Fullstack Agent Skills
 
 **Production-grade engineering workflows for AI coding agents.**
 
-Agent Skills is a collection of Markdown workflows that helps coding agents plan, implement, test, review, and ship software with consistent engineering discipline. This repository is the `vzwarbee` maintained/custom distribution, built from [Addy Osmani's upstream Agent Skills](https://github.com/addyosmani/agent-skills).
+Fullstack Agent Skills is a collection of Markdown workflows that helps coding agents plan, implement, test, review, and ship software with consistent engineering discipline. This repository is the `vzwarbee` maintained/custom distribution, built from [Addy Osmani's upstream Agent Skills](https://github.com/addyosmani/agent-skills).
 
 The upstream authorship and attribution are preserved. This distribution adds a public npm installer, adapters for selected agents, and customized workflows for full-stack engineering, UI planning, independent testing, browser acceptance, and mobile/Flutter work. Use this repository when you want the updated `vzwarbee` skill set; use the upstream repository when you specifically need the original upstream version.
 
@@ -15,13 +15,13 @@ New to Agent Skills? Choose your coding agent below. Each option uses a document
 Open a terminal in your project and run:
 
 ```bash
-npx @vzwarbee/agent-skills@latest
+npx fb-agent-skills@latest
 ```
 
 The shorthand installs into the current project, auto-detects supported agents, and stores project state in `.agent-skills/state.json`. Select agents explicitly when needed:
 
 ```bash
-npx @vzwarbee/agent-skills@latest --agent codex,gemini
+npx fb-agent-skills@latest --agent codex,gemini
 ```
 
 <details>
@@ -30,7 +30,7 @@ npx @vzwarbee/agent-skills@latest --agent codex,gemini
 OpenCode discovers project skills from `.opencode/skills/`, `.agents/skills/`, or `.claude/skills/`. Install the maintained pack into its documented `.agents/skills/` compatibility path:
 
 ```bash
-npx @vzwarbee/agent-skills@latest --agent opencode
+npx fb-agent-skills@latest --agent opencode
 ```
 
 For a project-local manual setup, copy each skill directory into `<project>/.agents/skills/`. OpenCode advertises matching skills through its native `skill` tool. The repository root `skills/` directory alone is not an OpenCode discovery path.
@@ -83,7 +83,7 @@ After installation, use lifecycle commands such as `/spec`, `/plan`, `/build`, `
 Cursor's official portable instruction surface is `AGENTS.md`; project rules live in `.cursor/rules/`. Use the package-managed adapter for the maintained skill pack:
 
 ```bash
-npx @vzwarbee/agent-skills@latest --agent cursor
+npx fb-agent-skills@latest --agent cursor
 ```
 
 The package installs its adapter without claiming that `.cursor/skills/` is a documented Cursor-native installer. For a fully official manual fallback, place the routing instructions in the project-root `AGENTS.md` or create focused `.cursor/rules/*.mdc` files.
@@ -98,7 +98,7 @@ See [docs/cursor-setup.md](docs/cursor-setup.md).
 Gemini CLI officially installs one skill from a URL/path and supports user or workspace scope. For the complete maintained pack, use the package-managed adapter:
 
 ```bash
-npx @vzwarbee/agent-skills@latest --agent gemini
+npx fb-agent-skills@latest --agent gemini
 ```
 
 For local development of an individual skill, use Gemini's documented link command:
@@ -119,20 +119,20 @@ See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
 Explicit `install` without `--scope` keeps the v1-compatible global behavior:
 
 ```bash
-npx @vzwarbee/agent-skills@latest install
-npx @vzwarbee/agent-skills@latest install --scope global --agent opencode,codex
+npx fb-agent-skills@latest install
+npx fb-agent-skills@latest install --scope global --agent opencode,codex
 ```
 
 Manage project and global installations independently:
 
 ```bash
-npx @vzwarbee/agent-skills@latest update --scope project
-npx @vzwarbee/agent-skills@latest doctor --scope project
-npx @vzwarbee/agent-skills@latest uninstall --scope project
+npx fb-agent-skills@latest update --scope project
+npx fb-agent-skills@latest doctor --scope project
+npx fb-agent-skills@latest uninstall --scope project
 
-npx @vzwarbee/agent-skills@latest update --scope global
-npx @vzwarbee/agent-skills@latest doctor --scope global
-npx @vzwarbee/agent-skills@latest uninstall --scope global
+npx fb-agent-skills@latest update --scope global
+npx fb-agent-skills@latest doctor --scope global
+npx fb-agent-skills@latest uninstall --scope global
 ```
 
 Use `--project-dir <path>` with project scope for a different workspace or monorepo package. The custom CLI manages only package-owned files and instruction blocks, and `doctor` is read-only.
@@ -192,12 +192,9 @@ npx skills add addyosmani/agent-skills --skill interview-me              # requi
 npx skills add addyosmani/agent-skills --skill test-driven-development   # red-green-refactor, enforced
 ```
 
-> **Installing one skill?** A per-skill `npx` install copies only
-> `skills/<name>/`, not the repo-level `references/` directory. The skill still
-> works, but paths to supplementary shared checklists are unavailable. Use a
-> whole-repo integration, clone the repository, or copy the needed checklist into
-> a `references/` directory inside the installed skill. This portability gap is
-> tracked in [#361](https://github.com/addyosmani/agent-skills/issues/361).
+> **Installing one skill?** Supporting documentation is colocated under each
+> skill's own `references/` directory, so maintained skills remain self-contained
+> when an installer copies only `skills/<name>/`.
 
 Prefer a native integration? Pick your tool below.
 

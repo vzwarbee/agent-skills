@@ -9,7 +9,7 @@ const { readState, writeState, statePath } = require('./core/state');
 const { mergeManagedBlock, removeManagedBlock, hasManagedBlock } = require('./core/managed-block');
 const { copyDirectory, ensureDirectory, readJson, safeRemove, writeTextAtomic, pathExists } = require('./core/filesystem');
 
-const PACKAGE_NAME = '@vzwarbee/agent-skills';
+const PACKAGE_NAME = 'fb-agent-skills';
 const STATE_SCHEMA_VERSION = 1;
 const SKILLS_MANIFEST = '.agent-skills-manifest.json';
 const COMMAND_MARKER = 'vzwarbee-agent-skills:command';
@@ -164,7 +164,7 @@ function removeManagedSkills({ skillsPath, names }) {
 
 function managedInstructions(adapter, version) {
   return [
-    `# Agent Skills (managed by ${PACKAGE_NAME} ${version})`,
+    `# Fullstack Agent Skills (managed by ${PACKAGE_NAME} ${version})`,
     '',
     'Use the installed skills as the shared source of truth for engineering workflows.',
     'Route incoming work through `using-agent-skills` and load only the minimum sufficient skills.',

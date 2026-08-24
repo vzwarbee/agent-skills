@@ -24,6 +24,18 @@ Do not use it as a substitute for a task-specific workflow, and do not load ever
 5. For non-trivial work, establish the task plan and verification commands before implementation.
 6. Keep user-owned configuration, credentials, unrelated files, and production data outside the task scope.
 
+## Workspace Evidence (Foundation)
+
+When repository topology matters, the installed skill includes a read-only evidence collector:
+
+```bash
+node <agents-init-skill-directory>/scripts/detect-web-workspace.js <project-directory>
+```
+
+The script reports normalized manifests, dependencies, scripts, workspace configuration, and framework/config/directory signals as JSON. It does not execute repository code, classify a workspace as frontend/backend/fullstack, recommend an agent layout, or write `AGENTS.md`. Treat directory names as location evidence only. Classification, user confirmation, localization, and instruction generation remain separate workflow stages and must not be guessed from this evidence-only module.
+
+Evidence rules are grounded in the official [Next.js project structure](https://nextjs.org/docs/app/getting-started/project-structure), [npm workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces), [pnpm workspaces](https://pnpm.io/workspaces), and [Nuxt directory structure](https://nuxt.com/docs/4.x/directory-structure) documentation.
+
 ## Session Handoff
 
 When a handoff exists, preserve its requirement, acceptance criteria, known limitations, and verification evidence. Do not treat a previous agent's claims as proof; rerun relevant checks. For independent acceptance, use `independent-testing` in a separate session.
@@ -43,6 +55,7 @@ When a handoff exists, preserve its requirement, acceptance criteria, known limi
 - The entire skill catalog was loaded before classification.
 - A handoff was accepted without checking its requirements or verification evidence.
 - Credentials, production data, or unrelated configuration were read or changed.
+- Workspace evidence was treated as a final role or generated configuration without classification and confirmation.
 - Work began despite an unresolved instruction conflict or missing safety prerequisite.
 
 ## Verification
@@ -52,3 +65,4 @@ When a handoff exists, preserve its requirement, acceptance criteria, known limi
 - [ ] Only relevant skills were loaded.
 - [ ] Assumptions, conflicts, and prerequisites were surfaced.
 - [ ] Verification commands and scope boundaries are known before implementation.
+- [ ] If workspace evidence was collected, it remained read-only and was not presented as a final classification.

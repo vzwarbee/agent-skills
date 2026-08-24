@@ -1,6 +1,17 @@
 # Changelog
 
-All notable changes to the `@vzwarbee/agent-skills` public distribution are documented here.
+All notable changes to the `fb-agent-skills` public distribution are documented here.
+
+## Unreleased
+
+### Changed
+
+- Renamed the npm distribution from `@vzwarbee/agent-skills` to `fb-agent-skills` and the executable to `fb-agent-skills`. Existing `.agent-skills` state and managed markers remain compatible.
+- Reduced the npm artifact to runtime files, self-contained skills, the README, and the license.
+
+### Fixed
+
+- Colocated supporting references inside each skill so individual and package-managed installations no longer contain broken shared-reference links.
 
 ## [1.0.1] - 2026-08-12
 

@@ -79,7 +79,7 @@ Explicitly check names, nullability, enum values, validation messages, permissio
 
 ### 6. Record durable decisions
 
-Check existing decisions before asking. Persist a new durable business or architecture decision only when its answer must be reused by future work. Use the project's existing ADR convention or [`project-decisions-format`](../../references/project-decisions-format.md). Keep transient implementation notes in the plan or change summary, not in the decision record.
+Check existing decisions before asking. Persist a new durable business or architecture decision only when its answer must be reused by future work. Use the project's existing ADR convention or [`project-decisions-format`](references/project-decisions-format.md). Keep transient implementation notes in the plan or change summary, not in the decision record.
 
 ### 7. Produce a verifiable plan
 

@@ -19,7 +19,7 @@ Do not use it to silently redesign an existing product, to replace the frontend 
 
 ### 1. Inspect the current UI context
 
-Check project instructions, existing screens, shared components, tokens, layout primitives, responsive patterns, and tests. Then look for a persistent profile using the project's established convention. If none exists, use `.design-system/ui-profile.json` as the default target and follow [`ui-profile-format`](../../references/ui-profile-format.md).
+Check project instructions, existing screens, shared components, tokens, layout primitives, responsive patterns, and tests. Then look for a persistent profile using the project's established convention. If none exists, use `.design-system/ui-profile.json` as the default target and follow [`ui-profile-format`](references/ui-profile-format.md).
 
 Also check conversation context and persisted project decisions before asking a question.
 

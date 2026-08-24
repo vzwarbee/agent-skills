@@ -9,7 +9,7 @@ Gemini CLI has a native skills system that auto-discovers `SKILL.md` files in `.
 Gemini's native command installs one skill from a URL or path. Use the maintained package adapter to install the complete multi-skill distribution:
 
 ```bash
-npx @vzwarbee/agent-skills@latest --agent gemini
+npx fb-agent-skills@latest --agent gemini
 ```
 
 **Link one skill from a local clone for development:**

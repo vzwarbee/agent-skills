@@ -27,7 +27,7 @@ Do not use it to introduce a new global style without an approved UI-planning de
 
 ## Profile Contract
 
-The default profile format is documented in [`ui-profile-format`](../../references/ui-profile-format.md). It is intentionally small:
+The default profile format is documented in [`ui-profile-format`](references/ui-profile-format.md). It is intentionally small:
 
 ```json
 {

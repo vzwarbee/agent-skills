@@ -2,23 +2,15 @@
 /**
  * validate-reference-links.js
  *
- * Guards links from skills to the shared `references/` checklists.
+ * Guards links from skills to their colocated `references/` resources.
  *
- * Those checklists live in the repo-root `references/` directory, but every
- * SKILL.md used to link them as `references/<file>.md` — a path relative to
- * the skill's own directory, which is two levels below the root. All 18 links
- * across 11 skills resolved to files that do not exist, in the repo and in
- * every plugin-install layout (~/.claude/plugins/cache/..., ~/.codex/...).
- * Agents that followed the guidance — for example using-agent-skills pointing
- * at the Definition of Done — hit a file-not-found and stalled.
+ * Package installers copy skill directories independently, so a link that
+ * escapes to the repository root works in a source checkout but breaks after
+ * installation. Nothing else in CI checks this portability boundary.
  *
- * Nothing else in CI catches this: validate-artifact-paths.js is scoped to
- * spec/plan/todo artifacts and is explicitly not a general markdown linter.
- *
- * The rule enforced here: every `references/*.md` link in a SKILL.md must
- * resolve to an existing file relative to that skill's own directory. This
- * accepts both conventions in CLAUDE.md — shared checklists reached via
- * `../../references/`, and a skill's own colocated `references/` directory.
+ * The rule enforced here: every `references/*.md` link in a SKILL.md must be
+ * colocated inside that skill and resolve relative to its own directory. This
+ * keeps a skill portable when an installer copies only `skills/<name>/`.
  *
  * Scope is deliberately narrow: only `references/*.md` links, only SKILL.md
  * files. It is not a general markdown path linter — skills legitimately
@@ -48,7 +40,7 @@ function findViolations(skillDir, skillFile) {
   lines.forEach((line, i) => {
     for (const match of line.matchAll(REFERENCE_LINK_RE)) {
       const link = match[1];
-      if (!fs.existsSync(path.resolve(skillDir, link))) {
+      if (link.startsWith('../') || !fs.existsSync(path.resolve(skillDir, link))) {
         violations.push({ line: i + 1, link });
       }
     }
@@ -93,9 +85,8 @@ function main() {
   console.log(`\n${checked} skills checked — ${errors} error(s) — ${status}`);
 
   if (errors > 0) {
-    console.log('\nLinks to references/ are resolved from the skill\'s own directory.');
-    console.log('Shared checklists live in the repo-root references/, two levels up:');
-    console.log('use `../../references/<file>.md`, not `references/<file>.md`.');
+    console.log('\nSkill references must be colocated inside each skill for portable installation:');
+    console.log('use `references/<file>.md` and store the file under `skills/<name>/references/`.');
     process.exit(1);
   }
 }

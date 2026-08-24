@@ -1,7 +1,7 @@
 {
-  "name": "@vzwarbee/agent-skills",
-  "version": "1.0.2",
-  "description": "Production-grade engineering skills and safe distribution tooling for coding agents.",
+  "name": "fb-agent-skills",
+  "version": "1.0.3",
+  "description": "Fullstack Agent Skills: production-grade engineering workflows and safe distribution tooling for coding agents.",
   "author": {
     "name": "vzwarbee",
     "url": "https://github.com/vzwarbee"
@@ -34,19 +34,16 @@
   "type": "commonjs",
   "main": "src/index.js",
   "bin": {
-    "agent-skills": "src/cli.js"
+    "fb-agent-skills": "src/cli.js"
   },
   "files": [
     "src/",
     "skills/",
-    "templates/",
-    ".codex-plugin/",
     "README.md",
-    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/installer.test.js",
+    "test": "node --test test/installer.test.js test/workspace-analysis.test.js",
     "version:sync": "node scripts/sync-versions.js",
     "validate:release": "npm test && node scripts/validate-skills.js && node scripts/run-evals.js --min-rank1 80 && node scripts/validate-reference-links.js && node scripts/validate-artifact-paths.js && node scripts/validate-commands.js && node scripts/validate-versions.js && npm pack --dry-run",
     "pack:check": "npm pack --dry-run",

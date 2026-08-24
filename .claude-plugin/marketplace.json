@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "agent-skills",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "source": {
         "source": "github",
         "repo": "vzwarbee/agent-skills"

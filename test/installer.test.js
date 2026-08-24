@@ -12,7 +12,7 @@ const { install, doctor, uninstall, packageVersion } = require("../src");
 const { usage, formatReport, parseArgs } = require("../src/cli");
 const PACKAGE_METADATA = JSON.parse(read(path.join(ROOT, "package.json")));
 
-const PACKAGE_NAME = "@vzwarbee/agent-skills";
+const PACKAGE_NAME = "fb-agent-skills";
 const MANAGED_MARKER = "vzwarbee-agent-skills";
 
 function makeEnvironment() {
@@ -133,7 +133,7 @@ test("update refreshes the managed prompt and state version while preserving use
   assert.equal(report.errors.length, 0);
   assert.ok(
     read(instructionsPath).includes(
-      `Agent Skills (managed by @vzwarbee/agent-skills ${PACKAGE_METADATA.version})`,
+      `Fullstack Agent Skills (managed by fb-agent-skills ${PACKAGE_METADATA.version})`,
     ),
   );
   assert.match(read(instructionsPath), /# Keep this user rule\./);
@@ -233,10 +233,11 @@ test("CLI help shows the public npx contract", () => {
   for (const command of ["install", "update", "doctor", "uninstall"]) {
     assert.match(
       help,
-      new RegExp(`npx @vzwarbee/agent-skills@latest ${command}`),
+      new RegExp(`npx fb-agent-skills@latest ${command}`),
     );
   }
   assert.doesNotMatch(help, /@lecuong|lecuong-agent-skills/);
+  assert.doesNotMatch(help, /@vzwarbee\/agent-skills/);
 });
 
 test("CLI shorthand defaults to a project install while explicit install remains global", () => {
@@ -366,6 +367,13 @@ test("packed artifact contains the runtime, custom skills, and release assets an
   const metadata = JSON.parse(output)[0];
   assert.equal(metadata.name, PACKAGE_NAME);
   assert.ok(metadata.files.some((file) => file.path === "src/cli.js"));
+  assert.ok(
+    metadata.files.some(
+      (file) =>
+        file.path ===
+        "skills/agents-init/scripts/detect-web-workspace.js",
+    ),
+  );
   for (const skill of [
     "agents-init",
     "main-engineering-workflow",
@@ -383,15 +391,27 @@ test("packed artifact contains the runtime, custom skills, and release assets an
       `${skill} missing from package`,
     );
   }
-  assert.ok(
-    metadata.files.some(
-      (file) => file.path === "templates/opencode-global-AGENTS.md",
-    ),
-  );
-  assert.ok(
-    metadata.files.some((file) => file.path === ".codex-plugin/plugin.json"),
-  );
-  assert.ok(metadata.files.some((file) => file.path === "CHANGELOG.md"));
+  for (const reference of [
+    "skills/frontend-ui-engineering/references/accessibility-checklist.md",
+    "skills/shipping-and-launch/references/definition-of-done.md",
+    "skills/test-driven-development/references/testing-patterns.md",
+  ]) {
+    assert.ok(
+      metadata.files.some((file) => file.path === reference),
+      `${reference} missing from package`,
+    );
+  }
+  for (const excluded of [
+    "templates/opencode-global-AGENTS.md",
+    ".codex-plugin/plugin.json",
+    "CHANGELOG.md",
+  ]) {
+    assert.equal(
+      metadata.files.some((file) => file.path === excluded),
+      false,
+      `${excluded} should not be published`,
+    );
+  }
   const installRoot = path.join(temporary, "consumer");
   fs.mkdirSync(installRoot);
   execFileSync(
@@ -410,11 +430,29 @@ test("packed artifact contains the runtime, custom skills, and release assets an
     },
   );
   const { home, env } = makeEnvironment();
-  const installedRoot = path.join(
-    installRoot,
-    "node_modules",
-    "@vzwarbee",
-    "agent-skills",
+  const installedRoot = path.join(installRoot, "node_modules", "fb-agent-skills");
+  const evidenceFixture = fs.mkdtempSync(
+    path.join(os.tmpdir(), "agent-skills-evidence-"),
+  );
+  fs.writeFileSync(
+    path.join(evidenceFixture, "package.json"),
+    JSON.stringify({ dependencies: { next: "latest", react: "latest" } }),
+  );
+  fs.mkdirSync(path.join(evidenceFixture, "app"));
+  const detectorPath = path.join(
+    installedRoot,
+    "skills/agents-init/scripts/detect-web-workspace.js",
+  );
+  const packedEvidence = JSON.parse(
+    execFileSync(process.execPath, [detectorPath, evidenceFixture], {
+      encoding: "utf8",
+    }),
+  );
+  assert.deepEqual(
+    packedEvidence.units[0].signals
+      .filter((signal) => signal.kind === "framework")
+      .map((signal) => signal.name),
+    ["next", "react"],
   );
   const cliPath = path.join(installedRoot, "src", "cli.js");
   const result = execFileSync(
@@ -424,6 +462,14 @@ test("packed artifact contains the runtime, custom skills, and release assets an
   );
   assert.equal(JSON.parse(result).errors.length, 0);
   assert.ok(exists(path.join(home, ".agents/skills/agents-init/SKILL.md")));
+  assert.ok(
+    exists(
+      path.join(
+        home,
+        ".agents/skills/shipping-and-launch/references/definition-of-done.md",
+      ),
+    ),
+  );
   assert.equal(packageVersion(installedRoot), PACKAGE_METADATA.version);
   assert.match(
     read(path.join(home, ".config/opencode/AGENTS.md")),
