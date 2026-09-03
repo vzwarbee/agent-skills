@@ -154,7 +154,7 @@ Use `--project-dir <path>` with project scope for a different workspace or monor
 
 ## Commands
 
-8 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
+9 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
 
 | What you're doing | Command | Key principle |
 |-------------------|---------|---------------|
@@ -162,6 +162,7 @@ Use `--project-dir <path>` with project scope for a different workspace or monor
 | Plan how to build it | `/plan` | Small, atomic tasks |
 | Build incrementally | `/build` | One slice at a time |
 | Prove it works | `/test` | Tests are proof |
+| Set the quality bar | `/constraints` | Decide it once, enforce it everywhere |
 | Review before merge | `/review` | Improve code health |
 | Audit web performance | `/webperf` | Measure before you optimize |
 | Simplify the code | `/code-simplify` | Clarity over cleverness |
@@ -238,7 +239,7 @@ Put workflow skills under `.cursor/skills/` (sync from `agent-skills/skills/`) a
 <details>
 <summary><b>Antigravity CLI</b></summary>
 
-Install as a native plugin for skills, subagents, and slash commands. See [docs/antigravity-setup.md](docs/antigravity-setup.md).
+Install as a native plugin for skills and subagents. In affected Antigravity CLI releases, legacy command TOMLs are reported as converted but their wrapper commands are not discoverable; invoke the underlying namespaced skills directly. See [docs/antigravity-setup.md](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility).
 
 **Install from the repo:**
 
@@ -285,7 +286,7 @@ Add skill contents to your Windsurf rules configuration. See [docs/windsurf-setu
 <details>
 <summary><b>OpenCode</b></summary>
 
-Uses agent-driven skill execution via AGENTS.md and the `skill` tool.
+Copy skills to `.opencode/skills/` (or `~/.config/opencode/skills/`), add a project-local `AGENTS.md`, and use the built-in `skill` tool for agent-driven execution. Optional slash commands can be added under `.opencode/commands/`.
 
 See [docs/opencode-setup.md](docs/opencode-setup.md).
 
@@ -355,6 +356,7 @@ Use `--agent opencode,codex` for explicit selection. Updates touch only agents p
 
 ## All 33 Skills
 
+<<<<<<< HEAD
 The commands above are entry points. The pack includes 33 skills total — 32 lifecycle skills plus the `using-agent-skills` meta-skill. The OpenCode-focused skills keep full-stack product work coherent, provide token-efficient browser and mobile acceptance, and provide a separate independent acceptance-testing session while reusing existing specialist skills. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### OpenCode - Main engineering session
@@ -384,6 +386,9 @@ The commands above are entry points. The pack includes 33 skills total — 32 li
 | Skill | What It Does | Use When |
 |-------|-------------|----------|
 | [mobile-acceptance](skills/mobile-acceptance/SKILL.md) | Token-efficient black-box acceptance for Flutter, React Native, and Capacitor native boundaries, preferring project E2E and using an available Maestro CLI only as a suitable fallback | Verifying native mobile behavior or composing with `independent-testing` for a Flutter, React Native, or native Capacitor surface |
+=======
+The commands above are entry points. The pack includes 25 skills total — 24 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+>>>>>>> upstream/main
 
 ### Meta - Discover which skill applies
 
@@ -398,6 +403,7 @@ The commands above are entry points. The pack includes 33 skills total — 32 li
 | [interview-me](skills/interview-me/SKILL.md) | One-question-at-a-time interview that extracts what the user actually wants instead of what they think they should want, until ~95% confidence | The ask is underspecified, or the user invokes "interview me" / "grill me" |
 | [idea-refine](skills/idea-refine/SKILL.md) | Structured divergent/convergent thinking to turn vague ideas into concrete proposals | You have a rough concept that needs exploration |
 | [spec-driven-development](skills/spec-driven-development/SKILL.md) | Write a PRD covering objectives, commands, structure, code style, testing, and boundaries before any code | Starting a new project, feature, or significant change |
+| [constraint-driven-development](skills/constraint-driven-development/SKILL.md) | Interviews you for a quality bar with sane default thresholds, writes CONSTRAINTS.md, places each check by cost, and catches agents silencing checks or skipping tests to get green | No standards are written down, or an agent is producing more than anyone reads |
 
 ### Plan - Break it down
 
@@ -514,6 +520,7 @@ Every skill follows a consistent anatomy:
 
 ```
 agent-skills/
+<<<<<<< HEAD
 ├── skills/                            # 33 skills (32 lifecycle + 1 meta)
 │   ├── main-engineering-workflow/     #   OpenCode main session
 │   ├── backend-planning/              #   OpenCode backend reasoning
@@ -524,9 +531,13 @@ agent-skills/
 │   ├── mobile-acceptance/              #   OpenCode mobile acceptance
 │   ├── agents-init/                    #   Shared session initializer
 │   ├── mobile-ui-engineering/          #   Flutter/React Native/Capacitor UI
+=======
+├── skills/                            # 25 skills (24 lifecycle + 1 meta)
+>>>>>>> upstream/main
 │   ├── interview-me/                  #   Define
 │   ├── idea-refine/                   #   Define
 │   ├── spec-driven-development/       #   Define
+│   ├── constraint-driven-development/ #   Define
 │   ├── planning-and-task-breakdown/   #   Plan
 │   ├── incremental-implementation/    #   Build
 │   ├── context-engineering/           #   Build
