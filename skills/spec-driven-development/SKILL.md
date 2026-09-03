@@ -1,6 +1,6 @@
 ---
 name: spec-driven-development
-description: Creates specs before coding. Use when starting a new project, feature, or significant change and no specification exists yet. Use when requirements are unclear, ambiguous, or only exist as a vague idea. Use when a single requirement spans several independently testable capabilities and needs decomposing into a capability map of modules before specifying.
+description: Creates PRDs and specifications before coding, defining objectives, requirements, boundaries, non-goals, and acceptance criteria. Use when starting a new project, feature, or significant change without an approved specification, when requirements are unclear, or when a large requirement must be decomposed into independently specifiable capabilities.
 ---
 
 # Spec-Driven Development
